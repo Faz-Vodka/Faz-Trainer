@@ -16,6 +16,7 @@ import android.view.WindowManager;
 
 public final class FazHudInit extends ContentProvider implements Application.ActivityLifecycleCallbacks {
     private View hud;
+    private View enb;
     private Activity owner;
 
     @Override public boolean onCreate() {
@@ -33,7 +34,15 @@ public final class FazHudInit extends ContentProvider implements Application.Act
                     PixelFormat.TRANSLUCENT);
             lp.token = a.getWindow().getDecorView().getWindowToken();
             lp.gravity = Gravity.TOP | Gravity.START;
-            hud = new FazHud(a);
+            WindowManager.LayoutParams full = new WindowManager.LayoutParams();
+            full.copyFrom(lp);
+            full.width = full.height = -1;
+            full.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+            if (android.os.Build.VERSION.SDK_INT >= 28) full.layoutInDisplayCutoutMode = 1;
+            enb = new FazEnb(a);
+            a.getWindowManager().addView(enb, full);
+            final FazHud h = new FazHud(a);
+            hud = h;
             owner = a;
             a.getWindowManager().addView(hud, lp);
         });
@@ -42,6 +51,8 @@ public final class FazHudInit extends ContentProvider implements Application.Act
     @Override public void onActivityDestroyed(Activity a) {
         if (a == owner) {
             a.getWindowManager().removeViewImmediate(hud);
+            a.getWindowManager().removeViewImmediate(enb);
+            enb = null;
             hud = null;
             owner = null;
         }

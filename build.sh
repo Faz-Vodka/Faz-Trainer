@@ -1,29 +1,43 @@
 #!/usr/bin/env bash
+# FPS=0 : pakai libd4ext asli. LUDASHI=1 : nama paket com.ludashi.benchmark.
 set -euo pipefail
 cd "$(dirname "$0")"
 T="$HOME/faz-tools"; BT="$T/sdk/build-tools/36.0.0"; AJ="$T/sdk/platforms/android-36/android.jar"
+NDK="$T/sdk/ndk/27.3.13750724"
 [ -f "$T/apktool.jar" ] && [ -f "$AJ" ] || bash setup.sh
 APK=input/original.apk
 [ -f "$APK" ] || { echo "Taruh APK asli di $APK"; exit 1; }
+PKG=com.d4trainer.gtav; [ "${LUDASHI:-0}" = 1 ] && PKG=com.ludashi.benchmark
 rm -rf work out; mkdir -p work/classes work/dex out
 
-java -jar "$T/apktool.jar" d -s -f "$APK" -o work/app
+java -jar "$T/apktool.jar" d -f "$APK" -o work/app
+bash brand.sh
+python3 menu.py
 M=work/app/AndroidManifest.xml
-sed -i 's/package="com\.d4trainer\.gtav"/package="com.ludashi.benchmark"/; s/Grand Theft Auto V/FazTrainer/g' "$M"
-sed -i 's|</application>|<provider android:name="com.d4trainer.overlay.FazHudInit" android:authorities="com.ludashi.benchmark.fazhud" android:exported="false" android:process=":game"/></application>|' "$M"
-grep -q FazHudInit "$M" && grep -q 'com.ludashi.benchmark"' "$M" || { echo "Manifest gagal diubah"; exit 1; }
+sed -i "s/package=\"com\.d4trainer\.gtav\"/package=\"$PKG\"/; s/Grand Theft Auto V/FazTrainer/g" "$M"
+sed -i "s|</application>|<provider android:name=\"com.d4trainer.overlay.FazHudInit\" android:authorities=\"$PKG.fazhud\" android:exported=\"false\" android:process=\":game\"/></application>|" "$M"
+mkdir -p work/app/assets/fazfonts && cp fonts/* work/app/assets/fazfonts/
 for d in icons/*; do cp "$d"/*.png "work/app/res/$(basename "$d")/"; done
 
-javac -source 8 -target 8 -cp "$AJ" -d work/classes hud/*.java
-"$BT/d8" --min-api 26 --lib "$AJ" --output work/dex $(find work/classes -name '*.class')
+if [ "${FPS:-1}" = 1 ]; then
+  [ -d "$NDK" ] || "$T/sdk/cmdline-tools/latest/bin/sdkmanager" "ndk;27.3.13750724"
+  python3 fps.py
+  "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" --target=aarch64-linux-android29 -shared -std=c++17 -O2 -fPIC \
+    -fvisibility=hidden -ffunction-sections -fdata-sections -fno-rtti -fno-exceptions -static-libstdc++ \
+    -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-s \
+    work/libd4ext_faz.cpp -llog -ldl -landroid -o work/app/lib/arm64-v8a/libd4ext.so
+fi
 
+javac -source 8 -target 8 -implicit:none -sourcepath d4-source/api:stub -cp "$AJ" -d work/classes hud/*.java
+"$BT/d8" --min-api 26 --lib "$AJ" --output work/dex $(find work/classes -name '*.class')
 java -jar "$T/apktool.jar" b work/app -o work/unsigned.apk
-N=2; while unzip -l work/unsigned.apk | grep -q " classes$N.dex$"; do N=$((N+1)); done
+unzip -Z1 work/unsigned.apk > work/list.txt
+N=2; while grep -qx "classes$N.dex" work/list.txt; do N=$((N+1)); done
 cp work/dex/classes.dex "work/classes$N.dex"
 (cd work && zip -q unsigned.apk "classes$N.dex")
 
 "$BT/zipalign" -P 16 -f 4 work/unsigned.apk work/aligned.apk
 [ -f faz.keystore ] || keytool -genkeypair -keystore faz.keystore -storepass fazfaz123 -keypass fazfaz123 -alias faz -keyalg RSA -keysize 2048 -validity 10000 -dname CN=FazTrainer
-"$BT/apksigner" sign --ks faz.keystore --ks-pass pass:fazfaz123 --ks-key-alias faz --out out/FazTrainer.apk work/aligned.apk
+"$BT/apksigner" sign --ks faz.keystore --ks-pass pass:fazfaz123 --out out/FazTrainer.apk work/aligned.apk
 "$BT/apksigner" verify out/FazTrainer.apk
-echo "Jadi: out/FazTrainer.apk"
+echo "Jadi: out/FazTrainer.apk (paket $PKG)"
