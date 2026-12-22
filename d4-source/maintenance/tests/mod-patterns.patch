@@ -1,0 +1,103 @@
+--- a/maintenance/java/ModVault.java
++++ b/maintenance/java/ModVault.java
+@@ -6,6 +6,7 @@
+ import java.security.*;
+ import java.util.*;
+ import java.util.concurrent.atomic.AtomicBoolean;
++import java.util.regex.Pattern;
+ import java.util.zip.*;
+ 
+ /** File-only portion of the installer. Called by the import worker, never the render loop. */
+@@ -17,6 +18,15 @@
+     private static final String ASSET_EXT = "(rpf|yft|ydd|ytd|ydr|ycd|ybn|ymap|ytyp|ypt|ymt|ynv|yvr|ywr|yld|yed|ymf|ynd|yfd|ypdb|meta|dat|dat151|dat54|xml|awc|rel|gxt2|nametable|oac|cfg|ini|cut)";
+     private static final String NEW_DLC_RE = "update/android/dlcpacks/[a-z0-9_.+-]{1,96}/dlc[0-9]*\\.rpf";
+     private static final String HYBRID_Y_EXT = ".*\\.(ymt|ymf|ytyp|ymap|yvr|ywr|ynd|yfd|ypdb)";
++    // Reuse immutable patterns across ZIP entries. Matchers stay local to each call.
++    private static final Pattern X64_ARCHIVE = Pattern.compile("x64[a-w]\\.rpf");
++    private static final Pattern UNSUPPORTED_SCRIPT = Pattern.compile("(?s).*\\.(asi|exe|dll|cs|csx|vb|lua|ysc|js|vbs|so|jar|pyd|py|cleo|bat|cmd|ps1)$");
++    private static final Pattern ROOT_ARCHIVE = Pattern.compile("(android[a-w]|common)\\.rpf");
++    private static final Pattern UNSAFE_PATH = Pattern.compile("(?s).*[\\\\:\\p{Cntrl}].*");
++    private static final Pattern ASSET_PATH = Pattern.compile("(android|common|update)/.+\\." + ASSET_EXT);
++    private static final Pattern EXTRA_META = Pattern.compile(".*\\.(txt|md|nfo|rtf|pdf|url|html|htm|png|jpe?g|webp|bmp|gif|svg|exr|hdr|tga|dds|mtl)$");
++    private static final Pattern FULL_PARSER = Pattern.compile(".*\\.(oiv|zip|7z|rar|obj|fbx|glb|gltf|dae|blend|stl|ply)$");
++    private static final Pattern EXPLICIT_ENTRY = Pattern.compile("(game/)?(mods/|android/|common/|x64/|update/|dlcpacks/).*");
+     final File game, root;
+     final ModMirror mirror;
+     Editor currentEditor;
+@@ -38,13 +48,13 @@
+         if (s.startsWith("x64/")) s = "android/" + s.substring(4);
+         if (s.startsWith("android/dlcpacks/")) return "update/" + s;
+         if (s.startsWith("update/x64/")) return "update/android/" + s.substring(11);
+-        if (s.matches("x64[a-w]\\.rpf")) return "android" + s.substring(3);
++        if (X64_ARCHIVE.matcher(s).matches()) return "android" + s.substring(3);
+         return s;
+     }
+ 
+     static void compatible(String name) throws IOException {
+         String n = lower(name.trim());
+-        if (n.matches("(?s).*\\.(asi|exe|dll|cs|csx|vb|lua|ysc|js|vbs|so|jar|pyd|py|cleo|bat|cmd|ps1)$"))
++        if (UNSUPPORTED_SCRIPT.matcher(n).matches())
+             throw new IOException("Script Hook V / .NET / external scripts unsupported on Android: " + name);
+     }
+ 
+@@ -171,7 +181,7 @@
+         }
+     }
+ 
+-    static boolean rootArchive(String name) { return lower(name).matches("(android[a-w]|common)\\.rpf"); }
++    static boolean rootArchive(String name) { return ROOT_ARCHIVE.matcher(lower(name)).matches(); }
+ 
+     static boolean standalone(String path) {
+         String k=key(path);
+@@ -179,7 +189,7 @@
+     }
+ 
+     static void safe(String path) throws IOException {
+-        if (path.isEmpty() || path.length() > 300 || path.matches("(?s).*[\\\\:\\p{Cntrl}].*"))
++        if (path.isEmpty() || path.length() > 300 || UNSAFE_PATH.matcher(path).matches())
+             throw new IOException("Invalid path: " + path);
+         String[] parts = path.split("/",-1);
+         if (parts.length > 17) throw new IOException("Path too deep");
+@@ -191,7 +201,7 @@
+     String resolve(String path) throws IOException {
+         safe(path);
+         String k = key(path);
+-        if (!standalone(k) && !k.matches("(android|common|update)/.+\\." + ASSET_EXT))
++        if (!standalone(k) && !ASSET_PATH.matcher(k).matches())
+             throw new IOException("Separate: existing resource paths only. Use Direct Installation for " + path);
+         File f = game;
+         for (String segment : k.split("/")) {
+@@ -375,7 +385,7 @@
+             try {
+                 path = resolve(name);
+             } catch (IOException missing) {
+-                if (!allowNew || !k.matches("(android|common|update)/.+\\." + ASSET_EXT)) throw missing;
++                if (!allowNew || !ASSET_PATH.matcher(k).matches()) throw missing;
+                 File requested = new File(game,k);
+                 if (requested.exists() || Files.isSymbolicLink(requested.toPath())) throw missing;
+                 File dest = requested.getCanonicalFile();
+@@ -503,7 +513,7 @@
+     static boolean isExtraMeta(String path) {
+         String k = lower(path.replace((char)92,'/'));
+         return !k.contains(".rpf/") && (k.equalsIgnoreCase("d4mod.properties")
+-                || k.matches(".*\\.(txt|md|nfo|rtf|pdf|url|html|htm|png|jpe?g|webp|bmp|gif|svg|exr|hdr|tga|dds|mtl)$"));
++                || EXTRA_META.matcher(k).matches());
+     }
+ 
+     static boolean needsFullParser(String path) {
+@@ -512,13 +522,13 @@
+         if (k.equals("assembly.xml") || k.endsWith("/assembly.xml")
+                 || k.equals("setup2.xml") || k.endsWith("/setup2.xml")
+                 || k.equals("content.xml") || k.endsWith("/content.xml")) return true;
+-        return k.matches(".*\\.(oiv|zip|7z|rar|obj|fbx|glb|gltf|dae|blend|stl|ply)$");
++        return FULL_PARSER.matcher(k).matches();
+     }
+ 
+     private static boolean isExplicitEntry(String raw) {
+         String path = lower(raw.replace((char)92,'/'));
+         return path.contains("/mods/") || path.contains(".rpf/") || standalone(path)
+-                || path.matches("(game/)?(mods/|android/|common/|x64/|update/|dlcpacks/).*");
++                || EXPLICIT_ENTRY.matcher(path).matches();
+     }
+ 
+     static boolean explicit(ZipFile zip) {

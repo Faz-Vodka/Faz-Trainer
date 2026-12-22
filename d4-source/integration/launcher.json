@@ -1,0 +1,371 @@
+{
+  "GtaFrontend$OptionRow.smali": {
+    "before": "4d2d40a166fbf15472a4ce2427cc7d99d5412c1866805a6b0037a37f6fe85c17",
+    "after": "48c64d947753c8b707661bcad50310cdae7200038e1f2c915acf077f40c0cafb",
+    "changes": [
+      [
+        230,
+        230,
+        [
+          "    invoke-virtual {p0}, Landroid/view/View;->isEnabled()Z\n",
+          "    move-result v0\n",
+          "    if-nez v0, :step_ok\n",
+          "    return-void\n",
+          "    :step_ok\n"
+        ]
+      ]
+    ]
+  },
+  "LauncherActivity$35.smali": {
+    "before": "0193b3f7f745241472bc6e67d4c4014b9e7f71f9ec7ab0daf1a948ee3488dd65",
+    "after": "d1bb86d48e044a6ebbc7c66844b75826a2c039c88ddf527bb2f902f74874c175",
+    "changes": [
+      [
+        54,
+        54,
+        [
+          "    invoke-static {p0}, Lcom/d4trainer/plus/LauncherText;->applyLanguage(Landroid/app/Activity;)V\n"
+        ]
+      ]
+    ]
+  },
+  "LauncherActivity$44.smali": {
+    "before": "320e19427e88764e0c27ae1c75b9c0275382879083abac59bd550a8a255e04f8",
+    "after": "800a86e7a56e1d99c46729d659383796655a4f56cb44b66128ecc373b96fae3a",
+    "changes": [
+      [
+        86,
+        86,
+        [
+          "    const-string v2, \"graphicsPreset\"\n",
+          "    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n",
+          "    move-result v2\n",
+          "    if-eqz v2, :music_check\n",
+          "    invoke-static {}, Lcom/d4trainer/plus/GraphicsProfiles;->refreshAuto()V\n",
+          "    invoke-virtual {v0}, Lcom/thegwchr/fuzzy/LauncherActivity;->applyPreset()V\n",
+          "    return-void\n",
+          "    :music_check\n",
+          "    const-string v2, \"launcherMusic\"\n",
+          "    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n",
+          "    move-result v2\n",
+          "    if-eqz v2, :other_option\n",
+          "    invoke-static {v0}, Lcom/thegwchr/fuzzy/LauncherMusic;->play(Landroid/content/Context;)V\n",
+          "    return-void\n",
+          "    :other_option\n"
+        ]
+      ]
+    ]
+  },
+  "LauncherActivity.smali": {
+    "before": "d6653ab4382e98726b0fba587d704ea2b09cd5405886670334a5af5b685985da",
+    "after": "8d98a8ce2a83bc081b932ac0bdad008a1cfd79001da3455ba83c9bc6bdff4f76",
+    "changes": [
+      [
+        247,
+        247,
+        [
+          ".field profileGraphics:Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          ".field profileDetails:Landroid/widget/LinearLayout;\n"
+        ]
+      ],
+      [
+        1474,
+        1474,
+        [
+          "    invoke-static {v1}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v1\n"
+        ]
+      ],
+      [
+        3391,
+        3391,
+        [
+          "    invoke-direct {v0, v1}, Lcom/thegwchr/fuzzy/LauncherActivity;->addLauncherOptions(Landroid/widget/LinearLayout;)V\n"
+        ]
+      ],
+      [
+        3724,
+        3724,
+        [
+          "    invoke-static {v2}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v2\n"
+        ]
+      ],
+      [
+        3734,
+        3734,
+        [
+          "    const-string v7, \"BALANCED\"\n",
+          "    invoke-static {v7}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v7\n",
+          "    const/4 v8, 0x1\n",
+          "    aput-object v7, v4, v8\n",
+          "    const-string v7, \"AGGRESSIVE\"\n",
+          "    invoke-static {v7}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v7\n",
+          "    const/4 v8, 0x2\n",
+          "    aput-object v7, v4, v8\n"
+        ]
+      ],
+      [
+        3989,
+        3989,
+        [
+          "    iput-object v3, v0, Lcom/thegwchr/fuzzy/LauncherActivity;->profileGraphics:Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          "    iput-object v2, v0, Lcom/thegwchr/fuzzy/LauncherActivity;->profileDetails:Landroid/widget/LinearLayout;\n"
+        ]
+      ],
+      [
+        4024,
+        4024,
+        [
+          "    invoke-direct {v0, v1}, Lcom/thegwchr/fuzzy/LauncherActivity;->addPreset(Landroid/widget/LinearLayout;)V\n"
+        ]
+      ],
+      [
+        4095,
+        4095,
+        [
+          "    iget-object v3, v0, Lcom/thegwchr/fuzzy/LauncherActivity;->settingRows:Ljava/util/List;\n",
+          "    iget-object v4, v0, Lcom/thegwchr/fuzzy/LauncherActivity;->settingKeys:Ljava/util/Map;\n",
+          "    iget-object v6, v0, Lcom/thegwchr/fuzzy/LauncherActivity;->profileDetails:Landroid/widget/LinearLayout;\n",
+          "    invoke-static {v1, v3, v4, v6}, Lcom/d4trainer/plus/LauncherText;->arrange(Landroid/view/ViewGroup;Ljava/util/List;Ljava/util/Map;Landroid/view/View;)V\n",
+          "    invoke-virtual {v0}, Lcom/thegwchr/fuzzy/LauncherActivity;->applyPreset()V\n",
+          "    const-string v3, \"1\"\n"
+        ]
+      ],
+      [
+        6490,
+        6499,
+        []
+      ],
+      [
+        6508,
+        6515,
+        [
+          "    iget-object v2, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->prefs:Landroid/content/SharedPreferences;\n",
+          "    invoke-static {v1, v2}, Lcom/d4trainer/plus/GraphicsProfiles;->resolutionLabel(Ljava/lang/String;Landroid/content/SharedPreferences;)Ljava/lang/String;\n"
+        ]
+      ],
+      [
+        7508,
+        7514,
+        [
+          "    .locals 1\n",
+          "    iget-object v0, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->benchmarks:Ljava/io/File;\n",
+          "    invoke-static {v0}, Lcom/d4trainer/plus/GraphicsProfiles;->lastResult(Ljava/io/File;)Ljava/lang/String;\n",
+          "    move-result-object v0\n",
+          "    if-eqz v0, :end\n",
+          "    filled-new-array {v0}, [Ljava/lang/Object;\n"
+        ]
+      ],
+      [
+        7515,
+        7697,
+        []
+      ],
+      [
+        7698,
+        7703,
+        []
+      ],
+      [
+        7704,
+        7705,
+        []
+      ],
+      [
+        7706,
+        7708,
+        [
+          "    :end\n"
+        ]
+      ],
+      [
+        9861,
+        9861,
+        [
+          "    invoke-static {v2}, Lcom/d4trainer/plus/LauncherText;->inspectCommands(Ljava/lang/String;)V\n"
+        ]
+      ],
+      [
+        11665,
+        11665,
+        [
+          "    invoke-static {v3}, Lcom/d4trainer/plus/GraphicsProfiles;->managed(Landroid/content/SharedPreferences;)Z\n",
+          "    move-result v4\n",
+          "    if-eqz v4, :manual_gfx\n",
+          "    invoke-static {v0, v3, v2, v8}, Lcom/d4trainer/plus/GraphicsProfiles;->appendEffects(Landroid/content/Context;Landroid/content/SharedPreferences;Ljava/lang/StringBuilder;Ljava/lang/String;)V\n",
+          "    goto :cond_4\n",
+          "    :manual_gfx\n"
+        ]
+      ],
+      [
+        11671,
+        11679,
+        []
+      ],
+      [
+        11803,
+        11803,
+        [
+          "    invoke-static {}, Lcom/d4trainer/plus/GraphicsProfiles;->refreshAuto()V\n",
+          "    invoke-virtual {v1}, Lcom/thegwchr/fuzzy/LauncherActivity;->applyPreset()V\n"
+        ]
+      ],
+      [
+        15579,
+        15579,
+        [
+          "    iget-object v0, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->benchmarks:Ljava/io/File;\n",
+          "    invoke-static {p0, p1, v0}, Lcom/d4trainer/plus/GraphicsProfiles;->init(Landroid/app/Activity;Landroid/content/SharedPreferences;Ljava/io/File;)V\n"
+        ]
+      ],
+      [
+        16832,
+        16832,
+        [
+          "\n",
+          ".method private addLauncherOptions(Landroid/widget/LinearLayout;)V\n",
+          "    .locals 5\n",
+          "    const-string v1, \"LANGUAGE\"\n",
+          "    invoke-static {v1}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v1\n",
+          "    const-string v2, \"launcherLanguage\"\n",
+          "    invoke-static {}, Lcom/d4trainer/plus/LauncherText;->codes()[Ljava/lang/String;\n",
+          "    move-result-object v3\n",
+          "    invoke-static {}, Lcom/d4trainer/plus/LauncherText;->names()[Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    invoke-direct {p0, v1, v2, v3, v4}, Lcom/thegwchr/fuzzy/LauncherActivity;->settingRow(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          "    move-result-object v0\n",
+          "    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V\n",
+          "    const-string v1, \"LAUNCHER MUSIC\"\n",
+          "    invoke-static {v1}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v1\n",
+          "    const-string v2, \"launcherMusic\"\n",
+          "    const-string v3, \"\"\n",
+          "    const-string v4, \"off\"\n",
+          "    filled-new-array {v3, v4}, [Ljava/lang/String;\n",
+          "    move-result-object v3\n",
+          "    invoke-static {}, Lcom/d4trainer/plus/LauncherText;->music()[Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    invoke-direct {p0, v1, v2, v3, v4}, Lcom/thegwchr/fuzzy/LauncherActivity;->settingRow(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          "    move-result-object v0\n",
+          "    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V\n",
+          "\n",
+          "    return-void\n",
+          ".end method\n",
+          "\n",
+          ".method private addPreset(Landroid/widget/LinearLayout;)V\n",
+          "    .locals 5\n",
+          "    const-string v1, \"GRAPHICS PRESET\"\n",
+          "    invoke-static {v1}, Lcom/d4trainer/plus/LauncherText;->word(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v1\n",
+          "    const-string v2, \"graphicsPreset\"\n",
+          "    invoke-static {}, Lcom/d4trainer/plus/GraphicsProfiles;->presets()[Ljava/lang/String;\n",
+          "    move-result-object v3\n",
+          "    invoke-static {}, Lcom/d4trainer/plus/LauncherText;->presetNames()[Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    invoke-direct {p0, v1, v2, v3, v4}, Lcom/thegwchr/fuzzy/LauncherActivity;->settingRow(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          "    move-result-object v0\n",
+          "    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V\n",
+          "\n",
+          "    return-void\n",
+          ".end method\n",
+          "\n",
+          ".method applyPreset()V\n",
+          "    .locals 7\n",
+          "    invoke-virtual {p0}, Lcom/thegwchr/fuzzy/LauncherActivity;->syncTextureQualityDefaultLabel()V\n",
+          "    iget-object v0, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->prefs:Landroid/content/SharedPreferences;\n",
+          "    iget-object v1, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->profileGraphics:Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          "    iget-object v2, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->textureQualityRow:Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;\n",
+          "    iget-object v3, p0, Lcom/thegwchr/fuzzy/LauncherActivity;->profileDetails:Landroid/widget/LinearLayout;\n",
+          "    invoke-static {v0}, Lcom/d4trainer/plus/GraphicsProfiles;->managed(Landroid/content/SharedPreferences;)Z\n",
+          "    move-result v4\n",
+          "    xor-int/lit8 v5, v4, 0x1\n",
+          "    invoke-virtual {v1, v5}, Landroid/view/View;->setEnabled(Z)V\n",
+          "    invoke-virtual {v2, v5}, Landroid/view/View;->setEnabled(Z)V\n",
+          "    const/16 v5, 0x8\n",
+          "    if-eqz v4, :custom\n",
+          "    invoke-static {p0, v0}, Lcom/d4trainer/plus/GraphicsProfiles;->profileLabel(Landroid/content/Context;Landroid/content/SharedPreferences;)Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    const-string v6, \"  \\ud83d\\udd12\"\n",
+          "    invoke-virtual {v4, v6}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    invoke-virtual {v1, v4}, Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;->setCustomLabel(Ljava/lang/String;)V\n",
+          "    invoke-static {p0, v0}, Lcom/d4trainer/plus/GraphicsProfiles;->textureLabel(Landroid/content/Context;Landroid/content/SharedPreferences;)Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    invoke-virtual {v4, v6}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object v4\n",
+          "    invoke-virtual {v2, v4}, Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;->setCustomLabel(Ljava/lang/String;)V\n",
+          "    const v6, 0x3f400000\n",
+          "    goto :visibility\n",
+          "    :custom\n",
+          "    const/4 v4, 0x0\n",
+          "    invoke-virtual {v1, v4}, Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;->setCustomLabel(Ljava/lang/String;)V\n",
+          "    invoke-virtual {v2, v4}, Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;->setCustomLabel(Ljava/lang/String;)V\n",
+          "    invoke-virtual {v1}, Lcom/thegwchr/fuzzy/GtaFrontend$OptionRow;->index()I\n",
+          "    move-result v4\n",
+          "    const/4 v0, 0x4\n",
+          "    const/high16 v6, 0x3f800000\n",
+          "    if-ne v0, v4, :visibility\n",
+          "    const/4 v5, 0x0\n",
+          "    :visibility\n",
+          "    invoke-virtual {v1, v6}, Landroid/view/View;->setAlpha(F)V\n",
+          "    invoke-virtual {v2, v6}, Landroid/view/View;->setAlpha(F)V\n",
+          "    invoke-virtual {v3, v5}, Landroid/view/View;->setVisibility(I)V\n",
+          "    return-void\n",
+          ".end method\n"
+        ]
+      ]
+    ]
+  },
+  "LauncherMusic.smali": {
+    "before": "800a9a7699889d888ea76632f82e26ddd64e9b1e8fe64f285404e35a982c600e",
+    "after": "5fb78e251e0182c62304b8c76e818dbaa79cfbd9cc0792f87814d2f7a0695b6e",
+    "changes": [
+      [
+        272,
+        272,
+        [
+          "    invoke-static {p0}, Lcom/d4trainer/plus/LauncherText;->play(Landroid/content/Context;)Z\n",
+          "    move-result v0\n",
+          "    if-nez v0, :play_music\n",
+          "    invoke-static {}, Lcom/thegwchr/fuzzy/LauncherMusic;->release()V\n",
+          "    return-void\n",
+          "    :play_music\n"
+        ]
+      ]
+    ]
+  },
+  "Tr.smali": {
+    "before": "86527f03803d22933c63ecf36f018c12d5920c90b04e756de77d20e128e25974",
+    "after": "04d5a51974c76ed4d0c8d0639d5a07067d940c0cae450728a2264427f0e2f01a",
+    "changes": [
+      [
+        14424,
+        14425,
+        [
+          "    invoke-static {p0}, Lcom/thegwchr/fuzzy/Tr;->t([Ljava/lang/String;)Ljava/lang/String;\n",
+          "    move-result-object p0\n"
+        ]
+      ],
+      [
+        14771,
+        14773,
+        [
+          "    .locals 1\n"
+        ]
+      ],
+      [
+        14774,
+        14791,
+        [
+          "    invoke-static {p0, v0}, Lcom/d4trainer/plus/LauncherText;->translate([Ljava/lang/String;I)Ljava/lang/String;\n",
+          "    move-result-object v0\n",
+          "    return-object v0\n"
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+--- a/maintenance/native/libd4ext_dual.cpp
++++ b/maintenance/native/libd4ext_dual.cpp
+@@ -4107,7 +4107,10 @@
+         speedKmh = static_cast<int>(spdMs * 3.6f + 0.5f);
+         speedMph = static_cast<int>(spdMs * 2.2369363f + 0.5f);
+         // Zero-native-call CVehicle telemetry read (binary-verified on both 1.61.1 and 1.73.0)
+-        uintptr_t vehPtr = resolveEntityPtr(base, veh);
++        // Keep speed and NOS live. Only the speedometer consumes RPM, gear and health.
++        // Honor both sides during an asynchronous HUD configuration change.
++        const bool needGauges = shm && (g_st.speedoHudOn || (shm->wantTelemetry & 1U) != 0);
++        uintptr_t vehPtr = needGauges ? resolveEntityPtr(base, veh) : 0;
+         if (vehPtr > 0x10000ULL) {
+             const size_t offTrans  = isBuild161() ? 0x890U : 0x8B0U;
+             const size_t offDmgPtr = isBuild161() ? 0x838U : 0x848U;
+@@ -4176,10 +4179,6 @@
+                     shm->nitroToggleOn = 0U;
+                 }
+             }
+-
+-            float dt = callFloat(d4off::GET_FRAME_TIME);
+-            if (dt < 0.004f) dt = 0.004f;
+-            if (dt > 0.05f)  dt = 0.05f;
+ 
+             bool pressed = (shm && __atomic_load_n(&shm->nitroPressed, __ATOMIC_ACQUIRE) != 0U) || g_gpCfg.nitroHeld.load(std::memory_order_relaxed);
+             uint32_t togSeq = curTogSeq;
+@@ -4210,6 +4209,15 @@
+                 } else {
+                     g_st.nitroToggleLatched = false;
+                 }
++            }
++
++            // Poll input every tick. A settled full tank has no time-dependent work.
++            float dt = 0.0f;
++            if (wantBoost || g_st.nitroIntensity != 0.0f ||
++                g_st.nitroCharge != 1.0f || g_st.nitroRechargeDelay > 0.0f) {
++                dt = callFloat(d4off::GET_FRAME_TIME);
++                if (dt < 0.004f) dt = 0.004f;
++                if (dt > 0.05f)  dt = 0.05f;
+             }
+ 
+             const NitroLevelSpec& lp = kNitroLevels[g_st.nitroLevel];

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer guide · D4 Trainer 2.6 · Build 40</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:1em}body{margin:0;background:#f2f6fa;color:#1a2c40;font:16px/1.65 system-ui,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+header{color:white;background:#102338;border-bottom:5px solid #22cdbd}
+.wrap{max-width:1170px;margin:auto;padding:0 4%}header .wrap{padding-block:2.5em}
+.tag{display:flex;align-items:center;gap:.8em;font-size:.82rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#a2f6eb}
+.logo{background:#36ddcb;border-radius:10px;display:inline-block;padding:.22em .5em;font-size:1.25rem;letter-spacing:0;color:#092b36}
+h1,h2,h3{line-height:1.23;letter-spacing:-.025em}h1{font-size:clamp(2rem,4vw,3.2rem);margin:.55em 0 .25em}header p{max-width:75ch;margin:0;color:#d1e4f1}
+main{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:2rem;margin-block:2rem}
+nav{align-self:start;position:sticky;top:1rem;max-height:94vh;overflow:auto;font-size:.91rem}nav strong{color:#12655f;display:block;margin:.8em 0;letter-spacing:.08em;text-transform:uppercase}
+a{color:#095f65;text-underline-offset:.22em}nav a{display:grid;grid-template-columns:2em auto;padding:.5em .4em;text-decoration:none;line-height:1.45;border-bottom:1px solid #d8e2eb;color:#263c51}nav span{color:#10716d;font-weight:700}a:hover,a:focus-visible{background:#c4f7f1;color:#093e41}
+section{background:white;border:1px solid #dce6ed;box-shadow:0 3px 9px #18365204;padding:clamp(1.1em,3vw,2em);margin-bottom:1.3em;border-radius:14px;min-width:0}
+section:target{border-color:#1ca79e}h2{font-size:1.5rem;margin:0 0 .85em}h3{font-size:1.12rem;margin:1.5em 0 .5em;color:#09625b}p,li{margin:.6em 0}ol,ul{padding-left:1.45em}li::marker{color:#06736a;font-weight:700}
+.tbl{overflow-x:auto;margin-block:1em}table{width:100%;border-spacing:0;font-size:.93em;line-height:1.48;text-align:left}td,th{border-bottom:1px solid #dce6ed;padding:.68em;vertical-align:top}th{background:#dff6f3;color:#104c4c}tr:nth-child(even){background:#f5f8fc}
+code{font: .91em/1.5 Consolas,monospace;color:#075d5a;background:#eaf6f6;padding:.1em .22em;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:1em;background:#142b41;color:#e6faf8;border-radius:.6em;overflow:auto}pre code{color:inherit;padding:0;background:none;white-space:pre}pre code.language-text{white-space:pre-wrap}section>a{display:inline-block;font-size:.88em;margin-top:.8em}footer{color:#4a6174;padding-bottom:2rem;font-size:.85em}
+@media(max-width:850px){main{display:block;margin-top:1em}nav{position:static;max-height:none;margin-bottom:1.5em}header .wrap{padding-block:1.6em}.tbl table{font-size:.85em}td,th{padding:.52em}}
+@media print{@page{margin:15mm}body{font-size:10pt;background:white}.wrap{max-width:none;padding:0}main{display:block;margin-top:0}nav,section>a{display:none}header,header p,.tag,.logo,pre,code{color:#142b41;background:white}header .wrap{padding:0 0 1em}section{border:none;padding:0;box-shadow:none}h2,h3{break-after:avoid}h2{margin-top:1em}tr,pre{break-inside:avoid}.tbl,pre{overflow:visible}pre code{white-space:pre-wrap}pre{border:1px solid #ccd8de}}
+</style></head>
+<body id="top"><header><div class="wrap"><div class="tag"><span class="logo">D4</span>D4 Trainer 2.6 · Build 40</div><h1>Developer guide</h1><p>This guide covers the source archive, the build process, host integration and practical tests. For a quick overview, open README.md. For integration details, read HOST.md. CHANGELOG.md lists the changes for 2.6.</p>
+</div></header>
+<div class="wrap"><main><nav aria-label="Contents"><strong>Contents</strong><a href="#c1"><span>01</span>GNU General Public License v3.0 only</a><a href="#c2"><span>02</span>Find the right source file</a><a href="#c3"><span>03</span>Prepare your workstation</a><a href="#c4"><span>04</span>Build and inspect the outputs</a><a href="#c5"><span>05</span>Integrate without losing host changes</a><a href="#c6"><span>06</span>Understand the two mod installation modes</a><a href="#c7"><span>07</span>Check performance and stability</a><a href="#c8"><span>08</span>Diagnose common problems</a><a href="#c9"><span>09</span>Release checklist</a><a href="#c10"><span>10</span>Report an issue</a></nav><article><section id="c1"><h2>1. GNU General Public License v3.0 only</h2><p>The original D4 Trainer contributions in this archive are licensed under <strong>GNU GPL version 3 only</strong> (GPL-3.0-only). You can run, study and modify the code. If you distribute a modified version, keep the required notices, identify and date your changes, and license the entire covered work under GPLv3. If you distribute binaries, provide the Corresponding Source as required by section 6.</p>
+<h3>Sharing source code</h3>
+<ul>
+<li><strong>Unchanged source.</strong> Include the full license text and keep the copyright, licensing and warranty notices intact.</li>
+<li><strong>Modified source.</strong> Clearly state that you changed the code and give the relevant date. For example, if you change ModMirror.java, describe the change and record its date in the distributed work. Follow the additional requirements of section 5, including any applicable interface notices.</li>
+</ul>
+<h3>Sharing a compiled build</h3>
+<p>For an online download under section 6(d), give recipients equivalent access to the matching Corresponding Source at no extra charge. Put clear source download instructions next to the binary. Include the source and scripts required to build and install the covered work, as defined in section 1. A ZIP for a different revision may omit changes in your binary.</p>
+<p>Before distributing a combined application, check the rights and compatibility of all components. The trainer archive alone may be insufficient for a complete host build. Read sections 4–6 of LICENSE for the full distribution requirements and sections 15–16 for warranty and liability terms.</p>
+<p>This archive grants no rights to game assets, trademarks or third-party software.</p>
+<h3>What the archive contains</h3>
+<p>Each source archive is self-contained for compiling the supplied trainer modules with the required tools. A complete Android game application still requires a compatible host. The host supplies the app manifest, user interface resources, lifecycle integration, game files, native engine libraries and any binary-only components.</p>
+<p>Do not install a source ZIP in Mods Manager. Players should use a signed application package and their compatible game data.</p>
+<a href="#top">↑ Back to top</a></section><section id="c2"><h2>2. Find the right source file</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Import routing and Direct or Separated options</td>
+<td><code>maintenance/java/ModMethods.java</code></td>
+</tr>
+<tr>
+<td>ZIP validation, file limits and storage operations</td>
+<td><code>maintenance/java/ModVault.java</code></td>
+</tr>
+<tr>
+<td>Shared archive composition, transaction journal and recovery</td>
+<td><code>maintenance/java/ModMirror.java</code></td>
+</tr>
+<tr>
+<td>Startup checks and DLC table inspection</td>
+<td><code>maintenance/java/LaunchCheck.java</code> and <code>PackCheck.java</code></td>
+</tr>
+<tr>
+<td>Vehicle menu and engine support</td>
+<td><code>VehicleSpawnerGridPanel.java</code>, <code>EngineCheck.java</code>, <code>D4ExtBridge.java</code></td>
+</tr>
+<tr>
+<td>Speedometer, boost controls and HUD placement</td>
+<td><code>NitroSpeedoHud.java</code></td>
+</tr>
+<tr>
+<td>Memory monitoring and crash diagnostics</td>
+<td><code>GamePressure.java</code> and <code>CrashNotes.java</code></td>
+</tr>
+<tr>
+<td>Native game integration</td>
+<td><code>maintenance/native/libd4ext_dual.cpp</code> and its headers</td>
+</tr>
+<tr>
+<td>Release classes without current Java equivalents</td>
+<td><code>smali_classes2/</code> and <code>smali_classes3/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Short Java filenames in this table refer to the <code>maintenance/java/</code> directory. The English documentation preserves code identifiers and interface labels so you can search for them. Localization tables still contain the languages used by the application.</p>
+<a href="#top">↑ Back to top</a></section><section id="c3"><h2>3. Prepare your workstation</h2><p>The included build script targets Windows and PowerShell 7. The release environment used JDK 17, Android SDK Platform 37.0, Build Tools 36.0.0 and NDK r27d. Optional Smali generation used Apktool 3.0.3. Node.js is required for the separate JavaScript simulations.</p>
+<p>Extract the entire ZIP before running any command. Choose a short, writable directory. Open PowerShell in the directory containing Build.ps1. Set the paths below to match the actual folders on your machine.</p>
+<pre><code class="language-powershell">$Sdk = &quot;$env:LOCALAPPDATA\Android\Sdk&quot;
+$Jdk = &quot;C:\Program Files\Java\jdk-17&quot;
+$Ndk = &quot;$Sdk\ndk\android-ndk-r27d&quot;
+$Clang = &quot;$Ndk\toolchains\llvm\prebuilt\windows-x86_64\bin\clang++.exe&quot;
+$Required = @(
+    &quot;$Jdk\bin\java.exe&quot;
+    &quot;$Jdk\bin\javac.exe&quot;
+    &quot;$Jdk\bin\jar.exe&quot;
+    &quot;$Sdk\platforms\android-37.0\android.jar&quot;
+    &quot;$Sdk\build-tools\36.0.0\lib\d8.jar&quot;
+    $Clang
+)
+foreach ($Path in $Required) {
+    if (!(Test-Path -LiteralPath $Path)) { Write-Warning $Path }
+}
+</code></pre>
+<p>If the check prints a warning, correct that path before continuing. The JDK and NDK variables point to the roots of those installations. If your SDK uses a different platform directory name, supply that directory name with the <code>-Platform</code> argument.</p>
+<a href="#top">↑ Back to top</a></section><section id="c4"><h2>4. Build and inspect the outputs</h2><p>For the Java and native modules, run the following command.</p>
+<pre><code class="language-powershell">.\Build.ps1 -Sdk $Sdk -Jdk $Jdk -Ndk $Ndk
+</code></pre>
+<p>To export Smali as well, use the following command instead. Change the JAR path if necessary.</p>
+<pre><code class="language-powershell">.\Build.ps1 -Sdk $Sdk -Jdk $Jdk -Ndk $Ndk -Apktool &quot;C:\apktool\apktool.jar&quot;
+</code></pre>
+<p>Each run creates a separate directory under <code>build/</code>. The final <code>PASS</code> line identifies that run. If a command fails, stop and read the first compiler or test error. A partially populated output directory does not indicate success.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Output inside the run directory</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>all/</code></td>
+<td>Temporary compilation classpath, including placeholders</td>
+</tr>
+<tr>
+<td><code>main/</code> and <code>input.jar</code></td>
+<td>Main Java classes compiled for D8</td>
+</tr>
+<tr>
+<td><code>dex/classes.dex</code></td>
+<td>Generated DEX containing the main Java module</td>
+</tr>
+<tr>
+<td><code>smali_classes3/</code></td>
+<td>Optional export of the generated module for class-level merging</td>
+</tr>
+<tr>
+<td><code>libd4ext.so</code></td>
+<td>Native ARM64 trainer extension</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Host-side test classes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The script compiles dependencies first, recompiles the main Java set separately and passes only the main set to D8. Clang builds the native module. The final stage runs mod installation checks using a 32 MiB JVM heap, then runs graphics and stability checks in separate JVMs. That number is a test setting and says nothing about the memory needed to play the game.</p>
+<a href="#top">↑ Back to top</a></section><section id="c5"><h2>5. Integrate without losing host changes</h2><ol>
+<li>Keep a clean copy of your authorized host project. Make a separate working copy and record the existing version and signing identity.</li>
+<li>Follow HOST.md for the launcher sequence, graphics flags and native library placement.</li>
+<li>Match classes by their full package name. The Smali distributed in this archive includes direct changes that may be absent from companion Java sources. Preserve unrelated classes when overlaying regenerated code.</li>
+<li>Never package the <code>api/</code> stubs, temporary <code>all/</code> output, test classes, development logs or signing secrets. Do not add a second copy of a class already present in another DEX.</li>
+<li>Build the complete host using its own packaging process. Sign with your authorized key and test on an isolated installation. The archive contains no release key.</li>
+</ol>
+<p>A build that only needs the supplied extension can stop after section 4. The build script does not produce an installable APK.</p>
+<a href="#top">↑ Back to top</a></section><section id="c6"><h2>6. Understand the two mod installation modes</h2><p><strong>Direct Installation</strong> backs up and changes files at their game locations. Turning off a separate overlay does not undo a Direct installation. Use the manager's uninstall flow or a known-good backup before calling a test session clean.</p>
+<p><strong>Separate Mod Directory</strong> places changes under the mods directory. For compatible edits, packages can share one active archive. The original game archive stays outside the edit path. If a user already supplied a modified archive, the manager tracks its original state so it can be restored when the last managed edit is removed.</p>
+<p>For example, package A edits one entry in update.rpf and package B edits another. Install A and B, remove A, then verify B still works. Remove B and compare the restored archive with the copy that existed before A. Run the same test with reversed removal order. Check that an overlapping replacement triggers a conflict and preserves the previous edit.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Installer check</th>
+<th style="text-align:right">Earlier limit</th>
+<th style="text-align:right">2.6 limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managed Separated packages</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">256</td>
+</tr>
+<tr>
+<td>Files per package on the affected path</td>
+<td style="text-align:right">1,024</td>
+<td style="text-align:right">4,096</td>
+</tr>
+<tr>
+<td>Explicit ZIP entries</td>
+<td style="text-align:right">4,096</td>
+<td style="text-align:right">16,384</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ZIP entry count can include folders and metadata. The installer also checks file paths, format, free space, dependencies and overlapping changes. PC scripts requiring Script Hook V or .NET remain unsupported. A higher package limit does not guarantee that a device can load every combination.</p>
+<h3>Storage failures</h3>
+<p>A device can reject the atomic file move option even when it supports a local rename. The installer tries that rename before reporting failure. Moving between storage volumes or writing to a protected folder can still fail. Do not delete a working archive or the transaction journal to force an installation. Check storage access, available space and the full source and destination paths. Use a disposable test folder for interrupted installation tests.</p>
+<a href="#top">↑ Back to top</a></section><section id="c7"><h2>7. Check performance and stability</h2><p>Both supported engine profiles retain control of streamed model lifetime and the streaming budget. The trainer still monitors memory pressure and can release unused heap pages. This change addresses a potential contributor to crashes during map cleanup. The engine can still encounter damaged or incompatible assets.</p>
+<p>Custom keeps the manual settings. The other eight options lock the graphics and texture rows. Auto uses hardware hints, free memory, existing benchmark data and recent mod information. The seven fixed presets run from Endurance through Maximum. Recommended resolution follows the screen aspect ratio. Manual resolution, FPS, V-Sync and Low Memory Mode are independent. Test explicit command-line overrides separately.</p>
+<p>Use GraphicsProfileChecks for resolution, textures and profile selection. The optional GraphicsParity instrumentation needs a compatible Android host. StabilityChecks uses synthetic archives. The included desktop Handler, Looper and SystemClock are test doubles only. They cannot verify Android timing or the UI thread.</p>
+<p>To run the memory simulation after setting the variables in section 3, use the following command.</p>
+<pre><code class="language-powershell">node maintenance/tests/pressure25.mjs $Clang
+</code></pre>
+<p>For a useful device comparison, keep resolution, graphics preset, route, vehicle and weather constant. Start at a similar device temperature. Test clean data first, then add one pack at a time. Record frame time spikes, peak memory, elapsed play time and the last action before failure. Simulated checks cannot measure a phone's FPS.</p>
+<a href="#top">↑ Back to top</a></section><section id="c8"><h2>8. Diagnose common problems</h2><h3>The build cannot find an Android class</h3>
+<p>Check the SDK platform folder and android.jar. Confirm that the entire archive was extracted and that the api and support directories are present. For native compiler errors, verify the NDK root and the Windows Clang path.</p>
+<h3>The launcher reports native bridge disabled</h3>
+<p>Open <strong>Settings → About → Target Build Fingerprint</strong> in a single-player session. The local engine check examines the base APK, any split packages and the installed library directory. Keep both supported ARM64 libraries available.</p>
+<ul>
+<li><strong>MISSING</strong> means the expected file could not be located.</li>
+<li><strong>UNREADABLE</strong> indicates a read failure. Check the installation and retry after the package update has completed.</li>
+<li><strong>MISMATCH</strong> indicates that the library differs from the supported profile. Restore a compatible installation.</li>
+<li><strong>MATCH</strong> confirms the library check. If vehicle spawning still fails, capture the vehicle name, selected data version and error message.</li>
+</ul>
+<h3>Startup fails with a Community Stats message</h3>
+<p>Check the active update.rpf and DLC overrides. Compare the same game data with mods disabled and any Direct changes restored. The crash signature identifies a loading stage. It does not identify the exact file responsible.</p>
+<h3>A Dismemberment resource is missing</h3>
+<p>Inspect the complete pack and all relevant <code>dlc*.rpf</code> parts. Restore a matching pack or remove its registration through the manager. The launcher can warn when readable archive tables show a required resource is missing. An unreadable table is inconclusive.</p>
+<h3>A crash occurs during travel or a character change</h3>
+<p>Record the precise area, the active model and recent asset changes. Reproduce with matching unmodified data. A skeleton cleanup failure alone cannot identify a specific hair, clothing or vehicle mod.</p>
+<a href="#top">↑ Back to top</a></section><section id="c9"><h2>9. Release checklist</h2><ul>
+<li>Verify a cold launch without a network connection and a warm resume.</li>
+<li>Test a clean session and a session with representative mod packages.</li>
+<li>Compare Direct backup and rollback, Separated removal, duplicate targets and storage errors.</li>
+<li>Check Vehicle Spawner in single-player and confirm that an incompatible library remains blocked.</li>
+<li>Verify Low and Lowest settings, HUD placement, touch input and transitions between vehicles.</li>
+<li>Validate signatures, alignment, checksums and a direct update from a compatible signed release.</li>
+</ul>
+<p>The 2.6 launcher upgrade was checked on an emulator from 2.5.1 build 40. The test retained manual Lowest and Very High settings. Full gameplay, audio output, long-session memory use and crash rates still require physical-device testing.</p>
+<a href="#top">↑ Back to top</a></section><section id="c10"><h2>10. Report an issue</h2><p>Include the trainer build, game data version, Android version, device model, RAM, graphics settings, installation method, active mods, reproduction steps and time of occurrence. Attach the matching crash report after removing personal information. Include the clean-data result and fingerprint status when available. Never send signing keys, account credentials or full game assets.</p>
+<a href="#top">↑ Back to top</a></section></article></main><footer>D4 Trainer 2.6 · Build 40 · © 2026 D4 Trainer contributors</footer></div></body></html>

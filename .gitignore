@@ -1,0 +1,6 @@
+input/*
+!input/.gitkeep
+work/
+out/
+*.apk
+*.keystore
