@@ -143,10 +143,34 @@ static void fazFxBarrier(VkCommandBuffer c, VkImage img, VkImageLayout from, VkI
     fxCmdPipelineBarrier(c, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0, nullptr, 1, &m);
 }
 
+// Weather comes from game memory (offsets exist for 1.61.1 only; otherwise SSR stays off).
+static constexpr uint32_t fazJoaat(const char* s) {
+    uint32_t h = 0;
+    for (; *s; ++s) {
+        h += static_cast<uint32_t>(*s >= 'A' && *s <= 'Z' ? *s + 32 : *s);
+        h += h << 10; h ^= h >> 6;
+    }
+    h += h << 3; h ^= h >> 11; h += h << 15;
+    return h;
+}
+static bool fazIsRaining() {
+    const uintptr_t base = g_gtavBase.load(std::memory_order_acquire);
+    if (!base || !OFF_WEATHER_TYPES || !OFF_WEATHER_CURR || !OFF_WEATHER_NEXT) return false;
+    const uint32_t count = *reinterpret_cast<const uint32_t*>(base + OFF_WEATHER_TYPES);
+    auto wet = [&](uintptr_t slot) {
+        const int32_t i = *reinterpret_cast<const int32_t*>(base + slot);
+        if (i < 0 || static_cast<uint32_t>(i) >= count || i >= 32) return false;
+        const uint32_t w = *reinterpret_cast<const uint32_t*>(base + OFF_WEATHER_TYPES + static_cast<uintptr_t>(i) * 0xc4 + 4);
+        return w == fazJoaat("RAIN") || w == fazJoaat("THUNDER") || w == fazJoaat("CLEARING");
+    };
+    return wet(OFF_WEATHER_CURR) && wet(OFF_WEATHER_NEXT);
+}
+
 static VkResult fazFxPresent(VkQueue q, const VkPresentInfoKHR* info) {
     static float push[12] = {0};
     static int source = 0;
     static bool active = false;
+    static bool raining = false;
     static unsigned tick = 0;
     static VkSwapchainKHR current = VK_NULL_HANDLE;
     if (tick++ % 30U == 0U) {
@@ -165,6 +189,7 @@ static VkResult fazFxPresent(VkQueue q, const VkPresentInfoKHR* info) {
         push[10] = v[0] == 1 ? v[18] / 100.0f : 0.0f;
         if (push[10] != 0.0f) active = true;
         source = v[17];
+        raining = fazIsRaining();
     }
     if (!active || (g_fxState.load() < 0 && !g_fxDirty.load()) || info->swapchainCount != 1 ||
         info->waitSemaphoreCount > 8 || g_fazFmt.load() != VK_FORMAT_R8G8B8A8_UNORM) return g_fazPresent(q, info);
@@ -200,7 +225,7 @@ static VkResult fazFxPresent(VkQueue q, const VkPresentInfoKHR* info) {
     fxCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_COMPUTE, f.pipe);
     fxCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_COMPUTE, f.layout, 0, 1, &f.set, 0, nullptr);
     for (int stage = 0; stage < 2; stage++) {  // 0: raw occlusion, 1: blur + colour
-        push[11] = static_cast<float>(stage);
+        push[11] = static_cast<float>(stage + (stage == 1 && raining ? 1 : 0));  // 2 = colour pass in rain
         fxCmdPushConstants(c, f.layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(push), push);
         fxCmdDispatch(c, (g_fxW + 7) / 8, (g_fxH + 7) / 8, 1);
         if (stage == 0) fazFxBarrier(c, f.img[0], VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_GENERAL);

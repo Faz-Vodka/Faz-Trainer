@@ -93,43 +93,45 @@ vec3 ssgi(ivec2 q, float d, vec3 c) {
     return sum / total;
 }
 // SSR: mirror vehicles and people on flat ground, using depth only (reversed Z, image row 0 = top).
-// On a ground plane d changes linearly with the row; anything standing on it breaks that line.
-const float SSR_STRENGTH = 0.45;
-// Weather guess from the sky: 1 = grey or night sky (rain, overcast), 0 = blue or orange sky (clear).
-// No sky on screen means unknown, so SSR stays off.
-float wetSky() {
-    ivec2 size = imageSize(src);
-    float sky = 0.0, grey = 0.0;
-    for (int y = 0; y < 3; y++) {
-        for (int x = 0; x < 16; x++) {
-            ivec2 s = ivec2((x * 2 + 1) * size.x / 32, size.y * (1 + y * 4) / 40);
-            if (dz(s) > 0.0005) continue;
-            vec3 k = at(s);
-            float chroma = max(k.r, max(k.g, k.b)) - min(k.r, min(k.g, k.b));
-            sky += 1.0;
-            grey += 1.0 - smoothstep(0.08, 0.13, chroma);
-        }
-    }
-    return smoothstep(0.60, 0.90, grey / max(sky, 1.0)) * smoothstep(1.0, 8.0, sky);
+// Runs only when the game says it is raining. Kept weak: the game already draws puddle reflections.
+const float SSR_STRENGTH = 0.25;
+// Touch HUD is already in the frame, so SSR must skip it. Positions measured on a 2079x960 screen.
+bool onHud(ivec2 p) {
+    vec2 u = vec2(p) * vec2(2079.0, 960.0) / vec2(imageSize(src));
+    if (u.x > 275.0 && u.x < 605.0 && u.y > 32.0 && u.y < 220.0) return true;  // minimap
+    const vec3 b[20] = vec3[20](
+        vec3(923, 70, 42), vec3(1038, 70, 42), vec3(1953, 199, 50), vec3(1937, 386, 70),
+        vec3(107, 303, 58), vec3(107, 444, 50), vec3(107, 569, 50), vec3(107, 693, 50),
+        vec3(365, 440, 74), vec3(68, 817, 52), vec3(232, 429, 46), vec3(232, 548, 46),
+        vec3(1542, 274, 54), vec3(1543, 461, 58), vec3(1733, 415, 62), vec3(1713, 627, 70),
+        vec3(1937, 604, 85), vec3(1725, 835, 74), vec3(1938, 823, 82), vec3(1513, 835, 66));
+    for (int i = 0; i < 20; i++)
+        if (distance(u, b[i].xy) < b[i].z + 14.0) return true;
+    return false;
 }
 vec3 ssr(ivec2 q, float d, vec3 base) {
+    if (onHud(q)) return base;
     float h = float(imageSize(src).y);
-    int y0 = max(q.y - 6, 0), y1 = min(q.y + 6, imageSize(src).y - 1);  // stay on screen at the edges
+    int y0 = max(q.y - 6, 0), y1 = min(q.y + 6, imageSize(src).y - 1);
     float slope = (dz(ivec2(q.x, y1)) - dz(ivec2(q.x, y0))) / float(max(y1 - y0, 1));
-    if (slope * h / d < 0.7) return base;                      // wall, object or sky: not ground
-    if (base.g > base.r * 1.08 && base.g > base.b * 1.08) return base;  // grass
-    for (int i = 1; i <= 40; i++) {
-        float dist = float(i) * h * 0.012;
+    if (slope * h / d < 0.7) return base;
+    if (base.g > base.r * 1.08 && base.g > base.b * 1.08) return base;
+    for (int i = 1; i <= 48; i++) {
+        float dist = h * float(i) * (0.008 + 0.0001 * float(i));
         if (float(q.y) - dist < 0.0) break;
         float ds = dz(q - ivec2(0, int(dist)));
-        if (ds >= d || ds <= d - slope * dist + d * 0.04) continue;
-        float ry = float(q.y) - 2.0 * (d - ds) / slope;        // mirrored around the contact row
+        if (ds <= 0.0005 || ds >= d || ds <= d - slope * dist + d * 0.04) continue;
+        float ry = float(q.y) - 2.0 * (d - ds) / slope;
         if (ry < 0.0) break;
         ivec2 t = ivec2(q.x, int(ry));
-        if (abs(dz(t) / ds - 1.0) > 0.15) continue;            // mirrored pixel is not that object
-        vec3 ref = (at(t) * 2.0 + at(t - ivec2(3, 0)) + at(t + ivec2(3, 0))) * 0.25;
-        float fade = 1.0 - smoothstep(0.5, 1.0, float(i) / 40.0);
-        return mix(base, ref, SSR_STRENGTH * fade * wetSky());
+        if (abs(dz(t) / ds - 1.0) > 0.15) continue;
+        if (onHud(t)) return base;
+        int w = 3 + i / 5;  // blurrier with distance, hides the blocky edges
+        vec3 ref = (at(t) * 2.0 + at(t - ivec2(w, 0)) + at(t + ivec2(w, 0))
+                    + at(t - ivec2(0, w)) + at(t + ivec2(0, w))) / 6.0;
+        float fade = 1.0 - smoothstep(0.5, 1.0, float(i) / 48.0);
+        fade *= smoothstep(0.0, h * 0.06, ry) * smoothstep(0.70, 0.90, slope * h / d);
+        return mix(base, ref, SSR_STRENGTH * fade);
     }
     return base;
 }
@@ -195,7 +197,7 @@ void main() {
         float glass = smoothstep(1.15, 1.45, c.b / (c.r + 0.01)) * (1.0 - smoothstep(0.35, 0.50, luma(c)));
         o *= 1.0 - clamp(sum / total * p.ao * 1.6, 0.0, 0.8) * (1.0 - glass);
     }
-    if (p.ao > 0.0 && d > 0.0005) o = ssr(q, d, o);  // SSR follows the AO switch
+    if (p.ao > 0.0 && d > 0.0005 && p.stage > 1.5) o = ssr(q, d, o);  // rain only
     if (p.ao > 0.0 && d > 0.0005) {  // SSGI follows the AO switch
         vec3 gi = ssgi(q, d, c) * GI_STRENGTH * (0.35 + c);  // colour of this pixel stands in for albedo
         o = clamp(o, 0.0, 1.0);
