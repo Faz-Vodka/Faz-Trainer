@@ -22,6 +22,10 @@ for d in icons/*; do cp "$d"/*.png "work/app/res/$(basename "$d")/"; done
 if [ "${FPS:-1}" = 1 ]; then
   [ -d "$NDK" ] || "$T/sdk/cmdline-tools/latest/bin/sdkmanager" "ndk;27.3.13750724"
   python3 fps.py
+  python3 vkprobe.py
+  python3 vkfx.py
+  python3 vkdepth.py
+  "$NDK/shader-tools/linux-x86_64/glslc" -O -mfmt=c faz_enb.comp -o work/faz_enb_spv.inc
   "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" --target=aarch64-linux-android29 -shared -std=c++17 -O2 -fPIC \
     -fvisibility=hidden -ffunction-sections -fdata-sections -fno-rtti -fno-exceptions -static-libstdc++ \
     -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-s \

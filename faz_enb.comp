@@ -1,0 +1,230 @@
+#version 450
+layout(local_size_x=8, local_size_y=8) in;
+layout(binding=0, rgba8) uniform image2D src;
+layout(binding=1, rgba8) uniform writeonly image2D dst;
+layout(push_constant) uniform P { float sharp; float bloom; float expo; float contrast; float sat; float vib; float film; float ao; float dof; float dbg; float look; float stage; } p;
+layout(binding=2) uniform sampler2D dep;
+float dz(ivec2 q) { return textureLod(dep, (vec2(q) + 0.5) / vec2(imageSize(src)), 0.0).r; }  // reversed Z: near=1, sky=0
+vec3 at(ivec2 q) { return imageLoad(src, clamp(q, ivec2(0), imageSize(src) - 1)).rgb; }
+float luma(vec3 x) { return dot(x, vec3(0.2126, 0.7152, 0.0722)); }
+// qUINT Lightroom tone curve with the preset values (blacks .2, shadows -.3, midtones -.5, highlights -.75).
+vec3 lightroom(vec3 x) {
+    vec3 e = smoothstep(0.25, 0.0, x) * 0.8706
+           + smoothstep(0.0, 0.25, x) * smoothstep(0.5, 0.25, x) * 1.2311
+           + smoothstep(0.25, 0.5, x) * smoothstep(0.75, 0.5, x) * 1.4142
+           + smoothstep(0.5, 0.75, x) * smoothstep(1.0, 0.75, x) * 1.6818
+           + smoothstep(0.75, 1.0, x) * 1.0000;
+    return pow(x, exp2(e - 1.0));
+}
+// Port of the main colour effects in Awesomekills_NORT_Gameplay.ini (approximation).
+vec3 nort(vec3 o, ivec2 q) {
+    // Colourfulness 0.2 (saturation form)
+    o = clamp(mix(vec3(luma(o)), o, 1.0 + 0.2 * (1.0 - (max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b))))), 0.0, 1.0);
+    o = lightroom(o);
+    // ColorMatrix, strength 0.16
+    vec3 m = vec3(o.r,
+                  dot(o, vec3(0.075, 1.0, 0.107)),
+                  dot(o, vec3(0.180, 0.258, 1.0)));
+    o = clamp(mix(o, m, 0.16), 0.0, 1.0);
+    // FakeHDR, power 1.4 (flat-area form of the original)
+    // soft shoulder above 0.8 (not in the original) so sky and pavement keep detail
+    o = pow(o * 1.101, vec3(1.4)) + o * 0.101;
+    o = mix(o, 0.8 + 0.2 * (1.0 - exp(-max(o - 0.8, 0.0) / 0.2)), step(0.8, o));
+    // Clarity, dark side only
+    float blur = 0.0;
+    for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.7854;
+        blur += luma(at(q + ivec2(vec2(cos(a), sin(a)) * 8.0)));
+    }
+    o *= 1.0 + clamp(luma(at(q)) - blur / 8.0, -0.25, 0.0) * 0.8;
+    // Tint (Sepia.fx), strength 0.1
+    o *= vec3(1.0071, 1.0402, 1.0395);
+    // Vibrance 0.15 + Tonemap saturation (softened from 0.5)
+    float spread = max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b));
+    o = clamp(mix(vec3(luma(o)), o, 1.25 + 0.15 * (1.0 - spread)), 0.0, 1.0);
+    // Vignette: centre (0.5, 1.0), ratio 2.929, radius 3, slope 10, amount -0.153
+    vec2 size = vec2(imageSize(src));
+    vec2 v = (vec2(q) / size - vec2(0.5, 1.0)) * vec2(size.x / size.y, 2.929) / 3.0;
+    o *= max(1.0 - 0.153 * pow(dot(v, v), 5.0), 0.6);
+    // LiftGammaGain
+    vec3 lift = vec3(1.0, 1.02, 1.02);
+    o = clamp(o * (1.5 - 0.5 * lift) + 0.5 * lift - 0.5, 0.0, 1.0);
+    return pow(o, 1.0 / vec3(1.1, 1.2, 1.1));
+}
+// bilinear read; storage images have no filtering
+vec3 bl(vec2 x) {
+    ivec2 i = ivec2(floor(x)); vec2 f = x - floor(x);
+    return mix(mix(at(i), at(i + ivec2(1, 0)), f.x), mix(at(i + ivec2(0, 1)), at(i + ivec2(1, 1)), f.x), f.y);
+}
+// small FXAA (the preset used SMAA + FXAA)
+vec3 fxaa(ivec2 q, vec3 m) {
+    float nw = luma(at(q + ivec2(-1, -1))), ne = luma(at(q + ivec2(1, -1)));
+    float sw = luma(at(q + ivec2(-1, 1))), se = luma(at(q + ivec2(1, 1))), lm = luma(m);
+    float lo = min(lm, min(min(nw, ne), min(sw, se))), hi = max(lm, max(max(nw, ne), max(sw, se)));
+    if (hi - lo < max(0.04, hi * 0.125)) return m;
+    vec2 dir = vec2((sw + se) - (nw + ne), (nw + sw) - (ne + se));
+    float reduce = max((nw + ne + sw + se) * 0.03125, 0.0078125);
+    dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + reduce), vec2(-8.0), vec2(8.0));
+    vec2 x = vec2(q);
+    vec3 near = 0.5 * (bl(x - dir / 6.0) + bl(x + dir / 6.0));
+    vec3 wide = 0.5 * near + 0.25 * (bl(x - dir * 0.5) + bl(x + dir * 0.5));
+    float l = luma(wide);
+    return (l < lo || l > hi) ? near : wide;
+}
+// SSGI: one bounce of screen-space colour, so vehicles and people tint the surfaces around them.
+// Fixed spiral (no per-pixel rotation): no grain without a denoise pass.
+const float GI_STRENGTH = 0.9;
+vec3 ssgi(ivec2 q, float d, vec3 c) {
+    float radius = float(imageSize(src).y) * 0.10;
+    vec3 sum = vec3(0.0);
+    float total = 0.0;
+    for (int i = 0; i < 24; i++) {
+        float t = (float(i) + 0.5) / 24.0;
+        float a = float(i) * 2.39996;
+        ivec2 s = clamp(q + ivec2(vec2(cos(a), sin(a)) * sqrt(t) * radius), ivec2(0), imageSize(src) - 1);
+        float w = 1.0 - 0.6 * t;
+        total += w;
+        float ds = dz(s);
+        if (ds <= 0.0005) continue;                                   // sky gives no bounce
+        float near = 1.0 - smoothstep(0.08, 0.30, abs(d / ds - 1.0));  // linear depth is ~1/d
+        // only light that is brighter / more coloured than this pixel
+        sum += max(at(s) - c, vec3(0.0)) * near * w;
+    }
+    return sum / total;
+}
+// SSR: mirror vehicles and people on flat ground, using depth only (reversed Z, image row 0 = top).
+// On a ground plane d changes linearly with the row; anything standing on it breaks that line.
+const float SSR_STRENGTH = 0.45;
+// Weather guess from the sky: 1 = grey or night sky (rain, overcast), 0 = blue or orange sky (clear).
+// No sky on screen means unknown, so SSR stays off.
+float wetSky() {
+    ivec2 size = imageSize(src);
+    float sky = 0.0, grey = 0.0;
+    for (int y = 0; y < 3; y++) {
+        for (int x = 0; x < 16; x++) {
+            ivec2 s = ivec2((x * 2 + 1) * size.x / 32, size.y * (1 + y * 4) / 40);
+            if (dz(s) > 0.0005) continue;
+            vec3 k = at(s);
+            float chroma = max(k.r, max(k.g, k.b)) - min(k.r, min(k.g, k.b));
+            sky += 1.0;
+            grey += 1.0 - smoothstep(0.08, 0.13, chroma);
+        }
+    }
+    return smoothstep(0.60, 0.90, grey / max(sky, 1.0)) * smoothstep(1.0, 8.0, sky);
+}
+vec3 ssr(ivec2 q, float d, vec3 base) {
+    float h = float(imageSize(src).y);
+    int y0 = max(q.y - 6, 0), y1 = min(q.y + 6, imageSize(src).y - 1);  // stay on screen at the edges
+    float slope = (dz(ivec2(q.x, y1)) - dz(ivec2(q.x, y0))) / float(max(y1 - y0, 1));
+    if (slope * h / d < 0.7) return base;                      // wall, object or sky: not ground
+    if (base.g > base.r * 1.08 && base.g > base.b * 1.08) return base;  // grass
+    for (int i = 1; i <= 40; i++) {
+        float dist = float(i) * h * 0.012;
+        if (float(q.y) - dist < 0.0) break;
+        float ds = dz(q - ivec2(0, int(dist)));
+        if (ds >= d || ds <= d - slope * dist + d * 0.04) continue;
+        float ry = float(q.y) - 2.0 * (d - ds) / slope;        // mirrored around the contact row
+        if (ry < 0.0) break;
+        ivec2 t = ivec2(q.x, int(ry));
+        if (abs(dz(t) / ds - 1.0) > 0.15) continue;            // mirrored pixel is not that object
+        vec3 ref = (at(t) * 2.0 + at(t - ivec2(3, 0)) + at(t + ivec2(3, 0))) * 0.25;
+        float fade = 1.0 - smoothstep(0.5, 1.0, float(i) / 40.0);
+        return mix(base, ref, SSR_STRENGTH * fade * wetSky());
+    }
+    return base;
+}
+// Pass 0: raw occlusion, stored in alpha. Colour stays unchanged.
+void occlusion(ivec2 q) {
+    float d = dz(q), occ = 0.0;
+    if (p.ao > 0.0 && d > 0.0005) {
+        float turn = float((q.x & 3) + (q.y & 3) * 4) * 0.3926991;
+        for (int i = 0; i < 8; i++) {
+            float a = turn + float(i) * 2.39996;
+            float radius = 3.0 + 21.0 * sqrt((float(i) + 0.5) / 8.0);
+            ivec2 off = ivec2(round(vec2(cos(a), sin(a)) * radius));
+            float r1 = (dz(q + off) - d) / d, r2 = (dz(q - off) - d) / d;
+            // reject pairs where either side is across a silhouette
+            float same = 1.0 - smoothstep(0.08, 0.25, max(abs(r1), abs(r2)));
+            occ += smoothstep(0.002, 0.03, (r1 + r2) * 0.5) * same;
+        }
+    }
+    imageStore(src, q, vec4(at(q), occ / 8.0));
+}
+void main() {
+    ivec2 q = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(q, imageSize(src)))) return;
+    if (p.stage < 0.5) { occlusion(q); return; }
+    vec3 c = at(q);
+    vec3 r = at(q + ivec2(1,0)), l1 = at(q - ivec2(1,0)), u = at(q + ivec2(0,1)), v = at(q - ivec2(0,1));
+    // sharpen with limited overshoot: no bright or dark rims on edges
+    vec3 mn = min(c, min(min(r, l1), min(u, v))), mx = max(c, max(max(r, l1), max(u, v)));
+    vec3 detail = (c - (r + l1 + u + v) * 0.25) * p.sharp * 1.5;
+    vec3 o = clamp(fxaa(q, c) + detail, max(mn - 0.03, 0.0), min(mx + 0.03, 1.0));
+    float d = dz(q);
+    if (p.dbg > 0.0) { imageStore(dst, q, vec4(vec3(pow(d, 0.25)), 1.0)); return; }
+    if (p.dof > 0.0) {
+        ivec2 size = imageSize(src);
+        float focus = max(dz(ivec2(size.x / 2, size.y * 6 / 10)), 1e-5);
+        float coc = clamp((focus / max(d, 1e-6) - 2.0) * 0.25, 0.0, 1.0) * p.dof * 10.0;
+        if (coc > 0.5) {
+            vec3 s = o;
+            float count = 1.0;
+            for (int i = 0; i < 16; i++) {
+                float a = float(i) * 2.39996;
+                ivec2 t = q + ivec2(vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 16.0) * coc);
+                if (dz(t) > d * 1.3) continue;  // keep sharp foreground out of the blurred background
+                s += at(t);
+                count += 1.0;
+            }
+            o = s / count;
+        }
+    }
+    if (p.ao > 0.0 && d > 0.0005) {
+        // 4x4 depth-aware blur of the first pass; cancels its 4x4 rotation tile
+        float sum = 0.0, total = 0.0;
+        for (int y = -2; y < 2; y++) {
+            for (int x = -2; x < 2; x++) {
+                ivec2 t = clamp(q + ivec2(x, y), ivec2(0), imageSize(src) - 1);
+                float w = max(1.0 - smoothstep(0.02, 0.10, abs(dz(t) - d) / d), 0.001);
+                sum += imageLoad(src, t).a * w;
+                total += w;
+            }
+        }
+        // Car glass writes no depth, so AO would paint the seats behind it onto the window.
+        // Skip dark blue-grey pixels (tinted glass); colour is the only clue available here.
+        float glass = smoothstep(1.15, 1.45, c.b / (c.r + 0.01)) * (1.0 - smoothstep(0.35, 0.50, luma(c)));
+        o *= 1.0 - clamp(sum / total * p.ao * 1.6, 0.0, 0.8) * (1.0 - glass);
+    }
+    if (p.ao > 0.0 && d > 0.0005) o = ssr(q, d, o);  // SSR follows the AO switch
+    if (p.ao > 0.0 && d > 0.0005) {  // SSGI follows the AO switch
+        vec3 gi = ssgi(q, d, c) * GI_STRENGTH * (0.35 + c);  // colour of this pixel stands in for albedo
+        o = clamp(o, 0.0, 1.0);
+        o += clamp(gi, 0.0, 1.0) * (1.0 - o);
+    }
+    if (p.bloom > 0.0) {
+        vec3 sum = vec3(0.0);
+        float total = 0.0;
+        for (int i = 0; i < 32; i++) {
+            float t = (float(i) + 0.5) / 32.0;
+            float a = float(i) * 2.39996;
+            float w = 1.0 - t;
+            vec3 x = at(q + ivec2(vec2(cos(a), sin(a)) * sqrt(t) * 24.0));
+            sum += x * smoothstep(0.75, 1.0, max(x.r, max(x.g, x.b))) * w;
+            total += w;
+        }
+        vec3 glow = sum / total * p.bloom * 0.6;
+        o = clamp(o, 0.0, 1.0);
+        o += glow * (1.0 - o);  // screen blend: highlights never clip
+    }
+    o = clamp(o, 0.0, 1.0) * exp2(p.expo);
+    // filmic curve (ACES fit), mixed in by strength
+    vec3 f = clamp((o * (2.51 * o + 0.03)) / (o * (2.43 * o + 0.59) + 0.14), 0.0, 1.0);
+    o = mix(clamp(o, 0.0, 1.0), f, p.film);
+    o = clamp((o - 0.5) * (1.0 + p.contrast) + 0.5, 0.0, 1.0);
+    float l = dot(o, vec3(0.2126, 0.7152, 0.0722));
+    float spread = max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b));
+    o = mix(vec3(l), o, max(0.0, 1.0 + p.sat + p.vib * (1.0 - spread)));
+    o = clamp(o, 0.0, 1.0);
+    if (p.look > 0.0) o = mix(o, nort(o, q), p.look);
+    imageStore(dst, q, vec4(clamp(o, 0.0, 1.0), 1.0));
+}
