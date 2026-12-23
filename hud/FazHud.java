@@ -95,6 +95,26 @@ public final class FazHud extends View {
         gpuLoad = v < 0 ? -1 : Math.min(100, v) / 100f;
     }
 
+    private String fgLine; // only set while framegen is on but not yet generating
+    private int fgShown;   // measured fps on screen with framegen, 0 = not active
+
+    private void readFg() {
+        File dir = getContext().getFilesDir(), f = new File(dir, "faz_fg.txt");
+        fgShown = 0;
+        if (!new File(dir, "faz_fg.on").exists()) { fgLine = null; return; }
+        String l = System.currentTimeMillis() - f.lastModified() > 5000 ? null : line1(f.getPath());
+        if (l == null) { fgLine = "FG 2x: belum berjalan"; return; }
+        int at = l.indexOf("tampil=");
+        if (l.startsWith("FG2x aktif") && at >= 0) {
+            fgShown = (int) num(l.substring(at + 7));
+            fgLine = null;
+        } else {
+            int cut = l.indexOf(" |");
+            String s = l.substring(0, cut < 0 ? l.length() : cut).replace("FG2x", "FG 2x:");
+            fgLine = s.length() > 42 ? s.substring(0, 42) : s;
+        }
+    }
+
     private void readFrames() {
         File f = new File(getContext().getFilesDir(), "faz_fps.txt");
         long t = f.lastModified();
@@ -170,6 +190,7 @@ public final class FazHud extends View {
         setVisibility(on(0) ? VISIBLE : GONE);
         if (!on(0)) return;
         readFrames();
+        readFg();
         readSystem();
         if (on(8)) readGpu();
         long now = SystemClock.elapsedRealtime(), used = android.os.Process.getElapsedCpuTime();
@@ -230,7 +251,7 @@ public final class FazHud extends View {
     }
 
     private int height() {
-        return 30 + (on(5) ? 50 : 0) + (on(6) ? 64 : 0) + (on(7) ? 36 : 0) + (on(10) ? 36 : 0)
+        return 30 + (on(5) ? (fgLine != null ? 62 : 50) : 0) + (on(6) ? 64 : 0) + (on(7) ? 36 : 0) + (on(10) ? 36 : 0)
                 + (on(8) ? (gpuLoad >= 0 ? 100 : 86) : 0) + (on(9) ? 98 : 0);
     }
 
@@ -284,13 +305,17 @@ public final class FazHud extends View {
         float fps = frames > 0 ? 1000 * frames / recent : 0;
         float y = 27;
         if (on(5)) {
-            String big = count > 0 ? String.valueOf(Math.round(fps)) : "--";
+            String big = fgShown > 0 ? String.valueOf(fgShown) : count > 0 ? String.valueOf(Math.round(fps)) : "--";
             text(c, big, 9, y + 31, 38, -1, slant, false);
             float x = 13 + p.measureText(big);
             text(c, "FPS", x, y + 15, 11, 0xFFB5B1AE, slant, false);
-            text(c, "real FPS", x, y + 29, 9, 0xFFB5B1AE, medium, false);
+            text(c, fgShown > 0 ? "FG 2x aktif" : "real FPS", x, y + 29, 9, 0xFFB5B1AE, medium, false);
             android.util.DisplayMetrics d = getResources().getDisplayMetrics();
             text(c, "Layar " + d.widthPixels + " \u00D7 " + d.heightPixels, 10, y + 44, 8, -1, bold, false);
+            if (fgLine != null) {
+                text(c, fgLine, 10, y + 56, 8, 0xFFFFD000, bold, false);
+                y += 12;
+            }
             y += 50;
         }
         if (on(6)) {

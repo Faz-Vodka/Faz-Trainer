@@ -22,6 +22,7 @@ public final class FazEnb extends View {
     private final Paint paint = new Paint();
     private int[] v = DEF.clone();
     private String probe = "";
+    private String fg = "";
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             int[] n = load(getContext());
@@ -31,6 +32,13 @@ public final class FazEnb extends View {
                 t = String.valueOf(r.readLine());
             } catch (Exception ignored) { }
             if (!t.equals(probe)) { probe = t; invalidate(); }
+            String g = "";
+            if (new File(getContext().getFilesDir(), "faz_fg.on").exists()) {
+                try (RandomAccessFile r = new RandomAccessFile(new File(getContext().getFilesDir(), "faz_fg.txt"), "r")) {
+                    g = String.valueOf(r.readLine());
+                } catch (Exception ignored) { g = "FG2x: menunggu"; }
+            }
+            if (!g.equals(fg)) { fg = g; invalidate(); }
             postDelayed(this, 1000);
         }
     };
@@ -45,6 +53,11 @@ public final class FazEnb extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
+        if (!fg.isEmpty() && !fg.startsWith("FG2x aktif")) {
+            paint.setColor(Color.WHITE);
+            paint.setTextSize(24f);
+            c.drawText(fg, getWidth() * 0.3f, 150f, paint);
+        }
         if (v[0] != 1) return;
         int w = getWidth(), h = getHeight();
         fill(c, v[1] * 2, 0, 0, 0);
@@ -102,6 +115,37 @@ public final class FazEnb extends View {
         e.l main = host.e.f("main");
         if (main.d.remove(item)) main.d.add(0, item);  // paling atas
         toggle(host, 0, "Aktifkan ENB");
+        e.b gen = row("faz_fg_on", "Framegen 2x", 2);
+        gen.r = new File(host.a.getFilesDir(), "faz_fg.on").exists();
+        host.e.h(new e.d(gen));
+        host.f.d("faz_fg_on", new e.c() {
+            @Override public void b(e.d d) {
+                File on = new File(host.a.getFilesDir(), "faz_fg.on");
+                new File(host.a.getFilesDir(), "faz_fg.try").delete();
+                new File(host.a.getFilesDir(), "faz_fg.txt").delete();
+                if (!d.r) on.delete();
+                else try { on.createNewFile(); } catch (Exception x) { host.w("Gagal: " + x.getMessage()); }
+                host.w(!d.r ? "Framegen mati"
+                        : new File(host.a.getFilesDir(), "Lossless.dll").exists() ? "Framegen nyala" : "Impor Lossless.dll dulu");
+            }
+        });
+        e.b dll = row("faz_enb_dll", "Impor Lossless.dll", 2);
+        dll.r = new File(host.a.getFilesDir(), "Lossless.dll").exists();
+        host.e.h(new e.d(dll));
+        host.f.d("faz_enb_dll", new e.c() {
+            @Override public void b(e.d d) {
+                // Imported once is enough; ask again only if it is missing or the game could not load it.
+                boolean have = new File(host.a.getFilesDir(), "Lossless.dll").exists();
+                d.r = have;
+                if (have && !dllFailed(host.a)) { host.w("Lossless.dll sudah diimpor"); return; }
+                try {
+                    host.a.startActivity(new android.content.Intent(host.a, FazImport.class)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception x) {
+                    host.w("Gagal membuka: " + x.getMessage());
+                }
+            }
+        });
         e.b f = row("faz_enb_filter", "Filter warna game (mode cerita)", 5);
         f.b(0, FILTERS);
         host.e.h(new e.d(f));
@@ -130,6 +174,13 @@ public final class FazEnb extends View {
         slider(host, 4, "Rona (magenta - hijau)", -100, 100);
         slider(host, 5, "Vignette", 0, 100);
         slider(host, 6, "Bar sinematik", 0, 15);
+    }
+
+    private static boolean dllFailed(Context c) {
+        try (RandomAccessFile r = new RandomAccessFile(new File(c.getFilesDir(), "faz_vk.txt"), "r")) {
+            String s = String.valueOf(r.readLine());
+            return s.contains("dll: tidak") || s.contains("dll: shader") || s.contains("dll: gagal");
+        } catch (Exception e) { return false; }
     }
 
     private static e.b row(String id, String title, int type) {

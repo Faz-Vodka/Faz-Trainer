@@ -33,8 +33,11 @@ public final class FazNeon {
     public static void draw(Canvas c, String s, float x, float y, Paint p) {
         if ("F".equals(s)) {
             int color = p.getColor();
-            p.setColor(0xFFFFD000); // HUD gold
-            c.drawText("VodFa", x, y, p);
+            Typeface face = p.getTypeface();
+            p.setColor(0xFFF5F1EE);
+            p.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD_ITALIC));
+            c.drawText("VODFA", x, y, p);
+            p.setTypeface(face);
             p.setColor(color);
             return;
         }

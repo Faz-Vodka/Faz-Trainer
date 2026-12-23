@@ -1,0 +1,104 @@
+]633;E;cmake -S /workspaces/lsfg -B /workspaces/lsfg-build -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DVK_USE_PLATFORM_ANDROID_KHR -DCMAKE_CXX_FLAGS=-DVK_USE_PLATFORM_ANDROID_KHR;805542e4-5214-4bf6-9f48-2db159b12c4a]633;C-- The CXX compiler identification is Clang 18.0.4
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/codespace/faz-tools/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is Clang 18.0.4
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/codespace/faz-tools/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- VERSION file: /workspaces/lsfg/thirdparty/pe-parse/pe-parser-library/../VERSION
+-- Performing Test TOML11_COMPILER_SUPPORTS_WALL
+-- Performing Test TOML11_COMPILER_SUPPORTS_WALL - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WEXTRA
+-- Performing Test TOML11_COMPILER_SUPPORTS_WEXTRA - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WPEDANTIC
+-- Performing Test TOML11_COMPILER_SUPPORTS_WPEDANTIC - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WERROR
+-- Performing Test TOML11_COMPILER_SUPPORTS_WERROR - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WSIGN_CONVERSION
+-- Performing Test TOML11_COMPILER_SUPPORTS_WSIGN_CONVERSION - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WCONVERSION
+-- Performing Test TOML11_COMPILER_SUPPORTS_WCONVERSION - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WDUPLICATED_COND
+-- Performing Test TOML11_COMPILER_SUPPORTS_WDUPLICATED_COND - Failed
+-- Performing Test TOML11_COMPILER_SUPPORTS_WDUPLICATED_BRANCHES
+-- Performing Test TOML11_COMPILER_SUPPORTS_WDUPLICATED_BRANCHES - Failed
+-- Performing Test TOML11_COMPILER_SUPPORTS_WLOGICAL_OP
+-- Performing Test TOML11_COMPILER_SUPPORTS_WLOGICAL_OP - Failed
+-- Performing Test TOML11_COMPILER_SUPPORTS_WDOUBLE_PROMOTION
+-- Performing Test TOML11_COMPILER_SUPPORTS_WDOUBLE_PROMOTION - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WRANGE_LOOP_ANALYSIS
+-- Performing Test TOML11_COMPILER_SUPPORTS_WRANGE_LOOP_ANALYSIS - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WUNDEF
+-- Performing Test TOML11_COMPILER_SUPPORTS_WUNDEF - Success
+-- Performing Test TOML11_COMPILER_SUPPORTS_WSHADOW
+-- Performing Test TOML11_COMPILER_SUPPORTS_WSHADOW - Success
+volk: using Vulkan_INCLUDE_DIRS from FindVulkan module
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspaces/lsfg-build
+[  2%] Building C object thirdparty/volk/CMakeFiles/volk.dir/volk.c.o
+[  5%] Linking C static library libvolk.a
+[  5%] Built target volk
+[  8%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/common/exception.cpp.o
+[ 11%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/common/utils.cpp.o
+[ 13%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/buffer.cpp.o
+[ 16%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/commandbuffer.cpp.o
+[ 19%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/commandpool.cpp.o
+[ 22%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/descriptorpool.cpp.o
+[ 25%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/descriptorset.cpp.o
+[ 27%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/device.cpp.o
+[ 30%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/fence.cpp.o
+[ 33%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/image.cpp.o
+[ 36%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/instance.cpp.o
+[ 38%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/pipeline.cpp.o
+[ 41%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/sampler.cpp.o
+[ 44%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/semaphore.cpp.o
+[ 47%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/core/shadermodule.cpp.o
+[ 50%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/pool/resourcepool.cpp.o
+[ 52%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/src/pool/shaderpool.cpp.o
+[ 55%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/context.cpp.o
+[ 58%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/lsfg.cpp.o
+[ 61%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/shaders/alpha.cpp.o
+[ 63%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/shaders/beta.cpp.o
+[ 66%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/shaders/delta.cpp.o
+[ 69%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/shaders/gamma.cpp.o
+[ 72%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/shaders/generate.cpp.o
+[ 75%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1_src/shaders/mipmaps.cpp.o
+[ 77%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/context.cpp.o
+[ 80%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/lsfg.cpp.o
+[ 83%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/shaders/alpha.cpp.o
+[ 86%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/shaders/beta.cpp.o
+[ 88%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/shaders/delta.cpp.o
+[ 91%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/shaders/gamma.cpp.o
+[ 94%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/shaders/generate.cpp.o
+[ 97%] Building CXX object framegen/CMakeFiles/lsfg-vk-framegen.dir/v3.1p_src/shaders/mipmaps.cpp.o
+[100%] Linking CXX static library liblsfg-vk-framegen.a
+[100%] Built target lsfg-vk-framegen
+[  5%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_analysis.cpp.o
+[ 11%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_chunk_isgn.cpp.o
+[ 17%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_chunk_shex.cpp.o
+[ 23%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_common.cpp.o
+[ 29%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_compiler.cpp.o
+[ 35%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_decoder.cpp.o
+[ 41%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_defs.cpp.o
+[ 47%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_header.cpp.o
+[ 52%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_module.cpp.o
+[ 58%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_names.cpp.o
+[ 64%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_reader.cpp.o
+[ 70%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_util.cpp.o
+[ 76%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/spirv/spirv_code_buffer.cpp.o
+[ 82%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/spirv/spirv_module.cpp.o
+[ 88%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/util/util_log.cpp.o
+[ 94%] Building CXX object thirdparty/dxbc/CMakeFiles/dxbc.dir/src/util/util_string.cpp.o
+[100%] Linking CXX static library libdxbc.a
+[100%] Built target dxbc
+[ 50%] Building CXX object thirdparty/pe-parse/pe-parser-library/CMakeFiles/pe-parse.dir/src/buffer.cpp.o
+[ 50%] Building CXX object thirdparty/pe-parse/pe-parser-library/CMakeFiles/pe-parse.dir/src/parse.cpp.o
+[ 75%] Building CXX object thirdparty/pe-parse/pe-parser-library/CMakeFiles/pe-parse.dir/src/unicode_codecvt.cpp.o
+[100%] Linking CXX static library libpe-parse.a
+[100%] Built target pe-parse
