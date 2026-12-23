@@ -49,7 +49,7 @@ public final class FazHud extends View {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             update();
-            ticker.postDelayed(this, 500);
+            ticker.postDelayed(this, 1000);
         }
     };
 
@@ -178,7 +178,7 @@ public final class FazHud extends View {
         wallLast = now;
         cpuLast = used;
         if (on(8)) readThreads(wall);
-        if (on(9) && tickNo++ % 6 == 0) readMemory(); // costly, every 3 s
+        if (on(9) && tickNo++ % 6 == 0) readMemory(); // costly, every 6 s
         place();
         requestLayout();
         invalidate();
@@ -220,6 +220,8 @@ public final class FazHud extends View {
             lp.y = Math.max(0, Math.min(maxY, startY + (int) (e.getRawY() - downY)));
             ((WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE)).updateViewLayout(this, lp);
         } else {
+            cfg[1] = Math.round(lp.x * 100f / maxX);
+            cfg[2] = Math.round(lp.y * 100f / maxY);
             FazMenu.save(getContext(), 1, Math.round(lp.x * 100f / maxX));
             FazMenu.save(getContext(), 2, Math.round(lp.y * 100f / maxY));
             dragging = false;

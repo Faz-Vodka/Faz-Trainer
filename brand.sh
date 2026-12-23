@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 # Visible title. Folder names such as "D4Trainer/Mods" and copyright lines are left alone.
 find work/app -name '*.smali' -exec sed -i -E '/const-string/{/contributors|Copyright/!s/D4 (TRAINER|Trainer)/F/g}' {} +
-# Two-letter badge: D4 -> neon F
-find work/app -name 'TrainerUiStyle*.smali' -exec sed -i -E 's/(const-string(\/jumbo)? [vp][0-9]+, )"D"/\1"F"/; s/(const-string(\/jumbo)? [vp][0-9]+, )"4"/\1""/' {} +
+# Badge: D4 -> "f" (logo). Title text stays "F" (VodFa).
+find work/app -name 'TrainerUiStyle*.smali' -exec sed -i -E 's/(const-string(\/jumbo)? [vp][0-9]+, )"D"/\1"f"/; s/(const-string(\/jumbo)? [vp][0-9]+, )"4"/\1""/' {} +
 echo "Branding: $(grep -rl '"F"' work/app --include='*.smali' | wc -l) file diganti"
 # Route monogram drawing through the neon renderer.
 find work/app -name 'TrainerUiStyle*.smali' -exec sed -i -E 's#invoke-virtual(/range)? (\{[^}]*\}), Landroid/graphics/Canvas;->drawText\(Ljava/lang/String;FFLandroid/graphics/Paint;\)V#invoke-static\1 \2, Lcom/d4trainer/overlay/FazNeon;->draw(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)V#' {} +

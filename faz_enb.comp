@@ -88,7 +88,7 @@ vec3 ssgi(ivec2 q, float d, vec3 c) {
         if (ds <= 0.0005) continue;                                   // sky gives no bounce
         float near = 1.0 - smoothstep(0.08, 0.30, abs(d / ds - 1.0));  // linear depth is ~1/d
         // only light that is brighter / more coloured than this pixel
-        sum += max(at(s) - c, vec3(0.0)) * near * w;
+        if (near > 0.0) sum += max(at(s) - c, vec3(0.0)) * near * w;
     }
     return sum / total;
 }
@@ -110,7 +110,6 @@ bool onHud(ivec2 p) {
     return false;
 }
 vec3 ssr(ivec2 q, float d, vec3 base) {
-    if (onHud(q)) return base;
     float h = float(imageSize(src).y);
     int y0 = max(q.y - 6, 0), y1 = min(q.y + 6, imageSize(src).y - 1);
     float slope = (dz(ivec2(q.x, y1)) - dz(ivec2(q.x, y0))) / float(max(y1 - y0, 1));
@@ -125,7 +124,7 @@ vec3 ssr(ivec2 q, float d, vec3 base) {
         if (ry < 0.0) break;
         ivec2 t = ivec2(q.x, int(ry));
         if (abs(dz(t) / ds - 1.0) > 0.15) continue;
-        if (onHud(t)) return base;
+        if (onHud(t) || onHud(q)) return base;
         int w = 3 + i / 5;  // blurrier with distance, hides the blocky edges
         vec3 ref = (at(t) * 2.0 + at(t - ivec2(w, 0)) + at(t + ivec2(w, 0))
                     + at(t - ivec2(0, w)) + at(t + ivec2(0, w))) / 6.0;

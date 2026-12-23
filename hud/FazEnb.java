@@ -15,17 +15,23 @@ import java.io.RandomAccessFile;
 
 public final class FazEnb extends View {
     /** on, darkness, haze, temperature, green-magenta, vignette, cinema bars */
-    static final int[] DEF = {0, 0, 0, 0, 0, 30, 0};
+    static final int[] DEF = {0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0};
     static final String[] FILTERS = {"Default", "cinema", "NG_filmic01", "Bloom", "MP_corona_switch",
             "hud_def_desat_Trevor", "REDMIST", "stoned", "underwater", "UFO"};
 
     private final Paint paint = new Paint();
     private int[] v = DEF.clone();
+    private String probe = "";
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             int[] n = load(getContext());
             if (!java.util.Arrays.equals(n, v)) { v = n; invalidate(); }
-            postDelayed(this, 300);
+            String t = "tidak tertangkap";
+            try (RandomAccessFile r = new RandomAccessFile(new File(getContext().getFilesDir(), "faz_vk.txt"), "r")) {
+                t = String.valueOf(r.readLine());
+            } catch (Exception ignored) { }
+            if (!t.equals(probe)) { probe = t; invalidate(); }
+            postDelayed(this, 1000);
         }
     };
 
@@ -52,6 +58,9 @@ public final class FazEnb extends View {
             c.drawRect(0, 0, w, h, paint);
             paint.setShader(null);
         }
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(28f);
+        if (probe.startsWith("fx=-") || v[16] == 1) c.drawText(probe, w * 0.05f, h - 20f, paint);
         if (v[6] > 0) {
             float bar = h * v[6] / 100f;
             paint.setColor(Color.BLACK);
@@ -88,7 +97,10 @@ public final class FazEnb extends View {
         link.a(e.j.a);
         link.h = "Atur warna dan suasana layar";
         link.i = "enb grafis warna vignette filter";
-        host.e.h(new e.d(link));
+        e.d item = new e.d(link);
+        host.e.h(item);
+        e.l main = host.e.f("main");
+        if (main.d.remove(item)) main.d.add(0, item);  // paling atas
         toggle(host, 0, "Aktifkan ENB");
         e.b f = row("faz_enb_filter", "Filter warna game (mode cerita)", 5);
         f.b(0, FILTERS);
@@ -100,6 +112,18 @@ public final class FazEnb extends View {
                 D4ExtClient.execAsync("ext_timecycle:" + (i == 0 ? "clear" : FILTERS[i]), false, null);
             }
         });
+        slider(host, 18, "Tampilan NORT", 0, 100);
+        slider(host, 7, "Penajaman", 0, 100);
+        slider(host, 8, "Bloom", 0, 100);
+        slider(host, 14, "Ambient occlusion", 0, 100);
+        slider(host, 15, "Depth of field", 0, 100);
+        slider(host, 17, "Sumber kedalaman", 0, 4);
+        slider(host, 16, "Lihat kedalaman (0/1)", 0, 1);
+        slider(host, 9, "Eksposur", -100, 100);
+        slider(host, 10, "Kontras", -50, 50);
+        slider(host, 11, "Saturasi", -100, 100);
+        slider(host, 12, "Vibrance", -100, 100);
+        slider(host, 13, "Tonemap sinematik", 0, 100);
         slider(host, 1, "Kegelapan", 0, 60);
         slider(host, 2, "Kabut cerah", 0, 60);
         slider(host, 3, "Suhu (biru - hangat)", -100, 100);

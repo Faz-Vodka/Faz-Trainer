@@ -14,7 +14,7 @@ public final class FazNeon {
         if (logo == null) {
             try (InputStream in = c.getAssets().open("fazfonts/logo.png")) {
                 BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inSampleSize = 2; // 512 px is sharp at any button size
+                o.inSampleSize = 4; // 256 px is enough for the button and badge
                 logo = BitmapFactory.decodeStream(in, null, o);
             } catch (java.io.IOException ignored) { }
         }
@@ -29,13 +29,20 @@ public final class FazNeon {
         c.drawBitmap(b, null, new RectF((w - s) / 2, (h - s) / 2, (w + s) / 2, (h + s) / 2), BMP);
     }
 
-    /** Menu header monogram ("F" is the marker written by brand.sh). */
+    /** Menu header. brand.sh writes "f" for the badge and "F" for the title. */
     public static void draw(Canvas c, String s, float x, float y, Paint p) {
-        if (s == null || !s.equals("F") || logo == null) {
+        if ("F".equals(s)) {
+            int color = p.getColor();
+            p.setColor(0xFFFFD000); // HUD gold
+            c.drawText("VodFa", x, y, p);
+            p.setColor(color);
+            return;
+        }
+        if (!"f".equals(s) || logo == null) {
             c.drawText(s, x, y, p);
             return;
         }
-        float size = p.getTextSize() * 1.9f, cx = x + p.measureText("F") / 2, cy = y - p.getTextSize() * 0.36f;
+        float size = p.getTextSize() * 1.9f, cx = x + p.measureText("f") / 2, cy = y - p.getTextSize() * 0.36f;
         c.drawBitmap(logo, null, new RectF(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2), BMP);
     }
 }

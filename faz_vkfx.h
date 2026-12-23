@@ -225,6 +225,7 @@ static VkResult fazFxPresent(VkQueue q, const VkPresentInfoKHR* info) {
     fxCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_COMPUTE, f.pipe);
     fxCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_COMPUTE, f.layout, 0, 1, &f.set, 0, nullptr);
     for (int stage = 0; stage < 2; stage++) {  // 0: raw occlusion, 1: blur + colour
+        if (stage == 0 && push[7] <= 0.0f) continue;
         push[11] = static_cast<float>(stage + (stage == 1 && raining ? 1 : 0));  // 2 = colour pass in rain
         fxCmdPushConstants(c, f.layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(push), push);
         fxCmdDispatch(c, (g_fxW + 7) / 8, (g_fxH + 7) / 8, 1);

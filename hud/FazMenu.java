@@ -48,7 +48,7 @@ public final class FazMenu {
         toggle(host, 11, "Geser HUD dengan jari");
         slider(host, 1, "Posisi horizontal", 0, 100, "%");
         slider(host, 2, "Posisi vertikal", 0, 100, "%");
-        slider(host, 3, "Ukuran", 50, 160, "%");
+        slider(host, 3, "Ukuran", 30, 300, "%");
         slider(host, 4, "Ketebalan latar", 0, 100, "%");
         toggle(host, 5, "FPS");
         toggle(host, 6, "Grafik frame time");

@@ -13,6 +13,11 @@ rm -rf work out; mkdir -p work/classes work/dex out
 java -jar "$T/apktool.jar" d -f "$APK" -o work/app
 bash brand.sh
 python3 menu.py
+python3 geser.py
+python3 tetap.py
+python3 tinggi.py
+python3 resize.py
+python3 drag.py
 M=work/app/AndroidManifest.xml
 sed -i "s/package=\"com\.d4trainer\.gtav\"/package=\"$PKG\"/; s/Grand Theft Auto V/FazTrainer/g" "$M"
 sed -i "s|</application>|<provider android:name=\"com.d4trainer.overlay.FazHudInit\" android:authorities=\"$PKG.fazhud\" android:exported=\"false\" android:process=\":game\"/></application>|" "$M"
@@ -42,6 +47,7 @@ cp work/dex/classes.dex "work/classes$N.dex"
 
 "$BT/zipalign" -P 16 -f 4 work/unsigned.apk work/aligned.apk
 [ -f faz.keystore ] || keytool -genkeypair -keystore faz.keystore -storepass fazfaz123 -keypass fazfaz123 -alias faz -keyalg RSA -keysize 2048 -validity 10000 -dname CN=FazTrainer
-"$BT/apksigner" sign --ks faz.keystore --ks-pass pass:fazfaz123 --out out/FazTrainer.apk work/aligned.apk
+KS="--ks faz.keystore --ks-pass pass:fazfaz123"; [ "${LUDASHI:-0}" = 1 ] && KS="--ks vodfa.p12 --ks-key-alias vodfa --ks-pass pass:vodfa123"
+"$BT/apksigner" sign $KS --out out/FazTrainer.apk work/aligned.apk
 "$BT/apksigner" verify out/FazTrainer.apk
 echo "Jadi: out/FazTrainer.apk (paket $PKG)"
